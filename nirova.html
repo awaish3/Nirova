@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIROVA – Health Record</title>
+<style>
+:root{--bg:#e4f2f0;--tx:#0c2230;--mut:#48646f;--acc:#08846f;--acc2:#4455d8;--soft:rgba(255,255,255,.55);--bd:rgba(255,255,255,.85);--g1:rgba(255,255,255,.7);--g2:rgba(255,255,255,.32);--warn:#b45309;--bad:#c0263f;--ok:#08846f;--sh:rgba(20,60,80,.22);--o1:#7ff0d8;--o2:#a9b4ff;--o3:#ffc2d4;--oa:.75;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04111a;--tx:#eaf6f4;--mut:#a3bcbd;--acc:#5eead4;--acc2:#9aa8ff;--soft:rgba(255,255,255,.07);--bd:rgba(255,255,255,.18);--g1:rgba(255,255,255,.15);--g2:rgba(255,255,255,.04);--warn:#fbbf24;--bad:#ff8a9a;--ok:#5eead4;--sh:rgba(0,0,0,.55);--o1:#14b8a6;--o2:#6366f1;--o3:#ec4899;--oa:.5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#04111a;--tx:#eaf6f4;--mut:#a3bcbd;--acc:#5eead4;--acc2:#9aa8ff;--soft:rgba(255,255,255,.07);--bd:rgba(255,255,255,.18);--g1:rgba(255,255,255,.15);--g2:rgba(255,255,255,.04);--warn:#fbbf24;--bad:#ff8a9a;--ok:#5eead4;--sh:rgba(0,0,0,.55);--o1:#14b8a6;--o2:#6366f1;--o3:#ec4899;--oa:.5;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden}
+
+/* fluid background */
+.fluid{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;width:62vmax;height:62vmax;opacity:var(--oa);filter:blur(60px);border-radius:42% 58% 63% 37%/45% 38% 62% 55%;animation:morph 14s ease-in-out infinite alternate,drift 22s ease-in-out infinite alternate}
+.orb.a{background:var(--o1);left:-20vmax;top:-18vmax}
+.orb.b{background:var(--o2);right:-24vmax;top:22vh;animation-delay:-5s,-9s}
+.orb.c{background:var(--o3);left:8vw;bottom:-30vmax;animation-delay:-9s,-3s;opacity:calc(var(--oa)*.8)}
+@keyframes morph{0%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{border-radius:61% 39% 38% 62%/58% 63% 37% 42%}100%{border-radius:35% 65% 55% 45%/40% 55% 45% 60%}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(9vmax,6vmax) rotate(80deg) scale(1.15)}}
+.cur{position:absolute;left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,var(--o1),transparent 68%);opacity:.55;filter:blur(24px);will-change:transform}
+
+/* liquid glass */
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 28px;display:grid;gap:16px;animation:pageIn 1.1s cubic-bezier(.2,.8,.2,1) 7.1s both}
+@keyframes pageIn{from{opacity:0;filter:blur(14px);transform:scale(.98)}to{opacity:1;filter:none;transform:none}}
+.glass{--x:50%;--y:0%;position:relative;border-radius:30px;padding:20px;background:linear-gradient(140deg,var(--g1),var(--g2));border:1px solid var(--bd);backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 30px rgba(255,255,255,.05),0 24px 50px -22px var(--sh);overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--x) var(--y),rgba(255,255,255,.38),transparent 62%);opacity:.7;pointer-events:none;mix-blend-mode:soft-light}
+.glass::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);opacity:.7;pointer-events:none}
+.glass:hover{transform:translateY(-2px) scale(1.004)}
+.glass>*{position:relative}
+
+h1,h2{margin:0}
+h2{font-size:17px;font-weight:650;margin-bottom:12px;color:var(--acc);letter-spacing:.01em}
+p,li{font-size:14px}ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:6px;padding:24px 22px 16px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:56px;height:56px;flex:none}
+.hero h1{font-size:30px;font-weight:300;letter-spacing:.34em}
+.hero p{margin:0;color:var(--mut);font-size:13px}
+.badge{align-self:flex-start;margin-top:8px;padding:5px 13px;border-radius:99px;font-size:12px;background:var(--soft);border:1px solid var(--bd)}
+.ecg{width:100%;height:54px;margin-top:10px}
+.ecg path{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3.2s linear infinite;filter:drop-shadow(0 0 6px var(--acc))}
+@keyframes draw{to{stroke-dashoffset:-600}}
+
+/* qr */
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:12px}
+#qrwrap{position:relative;background:#fff;padding:16px;border-radius:26px;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 12px 40px -10px var(--acc);animation:glow 2.6s ease-in-out infinite}
+#qr img,#qr canvas{display:block;width:min(70vw,320px)!important;height:auto!important}
+#qrwrap::after{content:"";position:absolute;left:12px;right:12px;height:4px;top:14px;border-radius:4px;background:linear-gradient(90deg,transparent,#0fb89c,transparent);box-shadow:0 0 14px #0fb89c;animation:scan 2.6s ease-in-out infinite}
+@keyframes scan{50%{top:calc(100% - 18px)}}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(15,184,156,.18),0 12px 50px -8px var(--acc)}}
+.hint{font-size:13px;color:var(--mut);text-align:center;max-width:36ch}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{background:var(--soft);border:1px solid var(--bd);border-radius:18px;padding:10px 14px}.kv small{display:block;color:var(--mut);font-size:12px}.kv b{font-size:14px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.vit div{text-align:center;background:var(--soft);border:1px solid var(--bd);border-radius:18px;padding:12px 6px}.vit b{font-size:19px;display:block}.vit small{color:var(--mut);font-size:12px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mut);font-size:12px;font-weight:500}tr:last-child td{border-bottom:0}
+.tag{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid currentColor}
+.low{color:var(--bad)}.high{color:var(--warn)}.ok{color:var(--ok)}
+.bar{height:12px;background:var(--soft);border:1px solid var(--bd);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bad),var(--warn));border-radius:99px;box-shadow:0 0 12px var(--warn);animation:fill 1.8s 7.5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fill{to{width:30%}}
+.pill{display:inline-block;margin:3px 4px 3px 0;padding:6px 13px;border-radius:99px;background:var(--soft);border:1px solid var(--bd);font-size:13px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pill:hover{transform:translateY(-3px) scale(1.06)}
+.avoid .pill{color:var(--bad)}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:4px 0 14px}
+
+/* opening logo animation */
+.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#0b3a44,#04111a 70%);color:#eaf6f4;clip-path:circle(150% at 50% 46%);animation:out 1.1s cubic-bezier(.75,0,.2,1) 6.8s forwards,gone 0s 7.9s forwards;cursor:pointer}
+.intro.skip{animation:out2 .7s cubic-bezier(.75,0,.2,1) forwards,gone2 0s .7s forwards}
+@keyframes out{to{clip-path:circle(0% at 50% 46%)}}
+@keyframes out2{to{clip-path:circle(0% at 50% 46%)}}
+@keyframes gone{to{visibility:hidden;pointer-events:none}}
+@keyframes gone2{to{visibility:hidden;pointer-events:none}}
+.stage{position:relative;width:min(70vw,260px);aspect-ratio:1;display:grid;place-items:center}
+.blob{position:absolute;inset:6%;background:linear-gradient(135deg,#2dd4bf,#6366f1 60%,#ec4899);border-radius:42% 58% 63% 37%/45% 38% 62% 55%;filter:blur(2px);opacity:.9;transform:scale(0);animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) 3.2s forwards,morph 3s ease-in-out infinite alternate,spin 9s linear infinite}
+.blob.two{inset:14%;background:linear-gradient(200deg,#99f6e4,#a5b4fc);opacity:.55;animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) 3.45s forwards,morph 2.4s ease-in-out infinite alternate-reverse,spin 7s linear infinite reverse}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes spin{to{rotate:360deg}}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(94,234,212,.7);opacity:0;animation:ripple 2.4s ease-out 4s infinite}
+.ring:nth-child(2){animation-delay:4.8s}
+@keyframes ripple{from{transform:scale(.55);opacity:.8}to{transform:scale(1.35);opacity:0}}
+.n{position:relative;width:48%;height:48%;overflow:visible}
+.n path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:trace 1.5s cubic-bezier(.6,0,.2,1) 4.1s forwards;filter:drop-shadow(0 0 8px rgba(255,255,255,.9))}
+@keyframes trace{to{stroke-dashoffset:0}}
+.wm{margin:26px 0 0;font-size:clamp(34px,11vw,54px);font-weight:300;letter-spacing:.38em;padding-left:.38em;text-align:center;line-height:1}
+.wm span{display:inline-block;opacity:0;filter:blur(16px);transform:translateY(14px) scale(1.15);animation:ltr 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(4.6s + var(--i)*.11s)}
+@keyframes ltr{to{opacity:1;filter:none;transform:none}}
+.tag2{margin-top:14px;font-size:14px;color:#9ed8d0;opacity:0;animation:ltr 1s ease 5.7s forwards;text-align:center}
+.skiphint{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));font-size:12px;color:#6f9a9a}
+.intro .box{display:flex;flex-direction:column;align-items:center;padding:20px}
+
+
+/* govt intro */
+.gov{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#0b3a44,#04111a 70%);animation:govout .7s ease 2.8s forwards}
+@keyframes govout{to{opacity:0;filter:blur(12px);visibility:hidden}}
+.gov::before{content:"";position:absolute;inset:0;background:radial-gradient(60vmax 40vmax at 0 0,rgba(255,153,51,.38),transparent 60%),radial-gradient(60vmax 40vmax at 100% 100%,rgba(19,136,8,.42),transparent 60%);opacity:0;animation:ltr 1.4s ease .2s forwards}
+.gv{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px}
+.chk{width:min(46vw,180px);animation:spin 14s linear infinite;filter:drop-shadow(0 0 14px rgba(143,180,255,.7))}
+.chk *{fill:none;stroke:#9dbdff;stroke-width:2.4;stroke-linecap:round}
+.chk .rim{stroke-dasharray:553;stroke-dashoffset:553;animation:trace 1.4s ease .2s forwards}
+.chk line{stroke-dasharray:80;stroke-dashoffset:80;animation:trace .5s ease calc(.6s + var(--i)*.04s) forwards}
+.chk circle.dt{fill:#9dbdff;stroke:none;opacity:0;animation:ltr .4s ease 1.7s forwards}
+.gt1{font-size:clamp(30px,9vw,44px);font-weight:600;margin-top:12px;opacity:0;animation:ltr 1s ease 1.2s forwards}
+.gt2{font-size:13px;letter-spacing:.32em;padding-left:.32em;color:#cfe0ff;opacity:0;animation:ltr 1s ease 1.5s forwards}
+.tri{display:flex;width:min(62vw,270px);height:4px;border-radius:4px;overflow:hidden;margin:6px 0}
+.tri i{flex:1;transform:scaleX(0);animation:sx .6s ease forwards}.tri i:nth-child(1){background:#ff9933;transform-origin:left;animation-delay:1.8s}.tri i:nth-child(2){background:#fff;animation-delay:2s}.tri i:nth-child(3){background:#138808;transform-origin:right;animation-delay:2.2s}
+@keyframes sx{to{transform:none}}
+.gt3{font-size:12.5px;color:#9ed8d0;opacity:0;animation:ltr 1s ease 2.2s forwards}
+
+/* dashboard */
+.nav{position:sticky;top:8px;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:99px;background:var(--g1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);scrollbar-width:none}
+.nav a{white-space:nowrap;padding:6px 13px;border-radius:99px;font-size:12.5px;color:var(--tx);text-decoration:none}
+.nav a:hover{background:var(--soft)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.glass[id]{scroll-margin-top:64px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.av{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2dd4bf,#6366f1 60%,#ec4899);color:#fff;font-size:22px;font-weight:600}
+.btn{border:1px solid var(--bd);background:var(--soft);color:var(--tx);padding:9px 16px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--bg);border-color:transparent;font-weight:650}
+.btn.on{background:var(--acc);color:var(--bg)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:7px;animation:pulse 1.6s ease infinite}
+@keyframes pulse{50%{opacity:.4;box-shadow:0 0 0 6px transparent}}
+.tok{font-size:56px;font-weight:300;letter-spacing:.06em;line-height:1}
+.med{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--soft);border:1px solid var(--bd);margin:7px 0}
+.med small{color:var(--mut)}.med.done{opacity:.6}.med.done b{text-decoration:line-through}
+.tl{border-left:2px solid var(--bd);margin:14px 0 0 6px;padding-left:18px}
+.tl>div{margin-bottom:14px;position:relative}.tl>div::before{content:"";position:absolute;left:-24px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl small{color:var(--mut);font-size:13px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cg .kv b{display:block;margin-bottom:4px}
+.emg{border-color:var(--bad)}.emg h2{color:var(--bad)}
+.chk2{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:60;padding:11px 18px;border-radius:99px;background:var(--tx);color:var(--bg);font-size:13px;transition:.4s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.phead{display:none}
+@media (max-width:520px){.cg{grid-template-columns:1fr}.tok{font-size:46px}}
+@media print{
+:root:root:root{--bg:#fff;--tx:#111;--mut:#444;--acc:#065f50;--acc2:#3340b0;--bd:#bbb;--soft:#f3f6f6;--g1:#fff;--g2:#fff;--bad:#a01e34;--warn:#92400e;--ok:#065f50;color-scheme:light}
+.fluid,.intro,.nav,.btn,.btns,.toast,.qrbox,.noprint{display:none!important}
+body{background:#fff}.wrap{animation:none!important;opacity:1;max-width:none;padding:0}
+.glass{backdrop-filter:none;background:#fff;box-shadow:none;border:1px solid #bbb;break-inside:avoid;border-radius:12px}
+.glass::before,.glass::after,.ecg{display:none}.bar i{animation:none!important;width:30%}
+.phead{display:block;font-size:13px;color:#111;border-bottom:2px solid #065f50;padding-bottom:8px}
+body.pt .glass:not(.tests):not(.hero){display:none}
+}
+@media (max-width:520px){.hero h1{font-size:24px;letter-spacing:.28em}.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}*{animation:none!important;transition:none!important}.wrap{opacity:1}.bar i{width:30%}.ecg path{stroke-dashoffset:0}}
+.in{width:100%;padding:9px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--soft);color:var(--tx);font:inherit;font-size:13px}
+select.in option{color:#111}
+.fil,.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+label.l{font-size:12px;color:var(--mut);display:block;margin-bottom:2px}
+.dc{border:1px solid var(--bd);border-radius:22px;padding:14px;margin:12px 0;background:var(--soft)}
+.lc{border-top:1px dashed var(--bd);margin-top:12px;padding-top:10px}
+.st{color:#f5b301;letter-spacing:2px}.dim{color:var(--mut);font-size:12.5px}.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+tr.today td{background:rgba(8,132,111,.2);font-weight:650}
+.dist{display:flex;align-items:center;gap:8px;font-size:12px}.dist .bar{flex:1;margin:3px 0}.dist .bar i{animation:none;background:#f5b301;box-shadow:none}
+.ov{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);padding:64px 14px 30px;display:none}.ov.on{display:block}.ov.top{z-index:56;background:rgba(0,0,0,.45)}
+.ovi{max-width:940px;margin:0 auto;display:grid;gap:14px}
+#xb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:55;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--g1);color:var(--tx);font-size:18px;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#xb:hover{background:var(--bad);color:#fff}
+.nav{margin-right:50px}
+.mini{padding:5px 11px;font-size:12px}.sm td,.sm th{font-size:12.5px}
+#rcptwrap{display:none}
+@media print{.ov,#xb{display:none!important}body.pr .wrap>*{display:none!important}body.pr #rcptwrap{display:block!important}}
+
+/* page navigation (added) */
+.pgoff{display:none!important}
+.pgin{animation:pgin .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--pi,0)*70ms)}
+.pgout{animation:pgout .16s ease both}
+@keyframes pgin{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pgout{to{opacity:0;transform:translateY(-8px);filter:blur(6px)}}
+.nav a.act{background:var(--soft);box-shadow:inset 0 0 0 1px var(--bd);color:var(--acc)}
+@media print{.glass.pgoff{display:block!important}.qrbox.pgoff{display:none!important}body.pt .glass.pgoff:not(.tests){display:none!important}}
+
+/* contact us (added) */
+.ct-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.ct-ico{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2dd4bf,#6366f1 60%,#ec4899);box-shadow:0 10px 24px -10px var(--acc)}
+.ct-ico svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ct-head h2{margin:0}
+.ct-sub{margin:0 0 14px;color:var(--mut);font-size:13px}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ct-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:var(--soft);border:1px solid var(--bd);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
+.ct-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px -18px var(--sh)}
+.ct-lab{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.ct-ring{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--bg)}
+.ct-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);animation:ctRing 2.2s ease-out infinite}
+.ct-ring svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:ctRing2 2.2s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes ctRing{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+@keyframes ctRing2{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-14deg)}76%{transform:rotate(12deg)}84%{transform:rotate(-8deg)}92%{transform:rotate(5deg)}}
+.ct-num{font-size:26px;font-weight:300;letter-spacing:.06em;color:var(--tx);text-decoration:none;line-height:1.2;word-break:keep-all}
+.ct-num:hover{color:var(--acc)}
+.ct-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ct-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:99px;font:inherit;font-size:13px;font-weight:650;text-decoration:none;border:1px solid var(--bd);flex:1 1 120px;min-height:42px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,filter .3s ease}
+.ct-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ct-btn:hover{transform:translateY(-2px) scale(1.03)}
+.ct-btn:active{transform:scale(.97)}
+.ct-call{background:var(--acc);color:var(--bg);border-color:transparent;box-shadow:0 10px 22px -12px var(--acc)}
+.ct-call::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:ctShine 3.6s ease-in-out infinite}
+@keyframes ctShine{0%,55%{left:-60%}100%{left:130%}}
+.ct-wa{background:var(--soft);color:var(--tx);border-color:#25d366}
+.ct-wa svg{color:#25d366}
+.ct-wa:hover{background:#25d366;color:#fff;box-shadow:0 10px 22px -12px #25d366}
+.ct-wa:hover svg{color:#fff}
+.ct-note{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:12.5px;color:var(--mut)}
+.ct-note svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:24px}
+.ctf-t{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;color:var(--acc)}
+.ctf-t svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctf-l{display:flex;gap:8px;flex-wrap:wrap}
+.ctf-l a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;font-size:12.5px;color:var(--tx);text-decoration:none;background:var(--soft);border:1px solid var(--bd);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s ease}
+.ctf-l a:hover{transform:translateY(-2px);background:var(--g1)}
+.ctf-l a svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctf-l a.w svg{stroke:none;fill:#25d366;color:#25d366}
+@media (max-width:520px){.ct-grid{grid-template-columns:1fr}.ct-num{font-size:24px}.ctf{flex-direction:column;align-items:flex-start}}
+/* Report + SOS alarm (added) */
+a.btn{text-decoration:none;display:inline-block}
+.rp{background:linear-gradient(140deg,var(--g1),var(--g2));border:1px solid var(--bd);border-radius:22px;padding:14px;max-height:68vh;overflow:auto;margin-top:12px}
+.rp-head{border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#08846f,#4455d8 70%,#ec4899);margin-bottom:10px;line-height:1.35}
+.rp-head b{letter-spacing:.3em;font-weight:600;font-size:18px}
+.rp-sec{margin:14px 0}.rp-sec h3{margin:0 0 6px;font-size:14px;color:var(--acc);border-left:3px solid var(--acc);padding-left:8px}
+.rp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}.rp-kv div{background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:6px 10px}.rp-kv small{display:block;color:var(--mut);font-size:11px}.rp-kv b{font-size:13px;font-weight:600;word-break:break-word}
+.rp-pdf{padding:13px 22px;font-size:15px;font-weight:700}
+.sxg{max-width:520px;margin:3vh auto 0;border-color:var(--bad);animation:sxb 1s ease infinite}
+@keyframes sxb{50%{box-shadow:0 0 0 8px rgba(192,38,63,.25),0 24px 50px -22px var(--bad)}}
+.sx-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sx-ring{position:relative;width:130px;height:130px;flex:none;display:grid;place-items:center}
+.sx-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.sx-ring circle{fill:none;stroke-width:9}.sx-ring .bg{stroke:var(--bd)}.sx-ring .fg{stroke:var(--bad);stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:0}
+.sx-n{font-size:46px;font-weight:700;color:var(--bad);position:relative}
+.sx-big{display:inline-block;font:800 38px system-ui;letter-spacing:.1em;color:#fff;background:radial-gradient(circle at 35% 30%,#ff7a8c,#c0263f 70%);border-radius:20px;padding:6px 22px;animation:nsos 1s ease infinite}
+.sx-w{display:inline-block;animation:sxbl .6s steps(2) infinite}@keyframes sxbl{50%{opacity:.25}}
+.sx-r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px}.sx-r:last-child{border-bottom:0}.sx-r span:last-child{text-align:right}
+/* NIROVA 2.0 (added) */
+.n-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.n-card{background:var(--soft);border:1px solid var(--bd);border-radius:20px;padding:12px 14px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.n-card:hover{transform:translateY(-3px)}.n-card small{display:block;color:var(--mut);font-size:12px}.n-card b{font-size:20px;font-weight:600;display:block;margin:2px 0}.n-card .btn{margin-top:6px;padding:5px 12px;font-size:12px}
+.n-warn{border:1px solid var(--warn);color:var(--warn);border-radius:16px;padding:9px 13px;font-size:12.5px;margin:8px 0}
+.n-demo{border:1px dashed var(--acc2);color:var(--acc2);border-radius:16px;padding:8px 13px;font-size:12.5px;margin:8px 0}
+.n-sos{display:block;margin:10px auto;width:min(60vw,200px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;color:#fff;font:700 32px system-ui;letter-spacing:.08em;background:radial-gradient(circle at 35% 30%,#ff7a8c,#c0263f 70%);box-shadow:0 0 0 0 rgba(192,38,63,.6),0 18px 40px -12px #c0263f;animation:nsos 1.8s ease infinite}
+@keyframes nsos{70%{box-shadow:0 0 0 26px rgba(192,38,63,0),0 18px 40px -12px #c0263f}100%{box-shadow:0 0 0 0 rgba(192,38,63,0),0 18px 40px -12px #c0263f}}
+.n-ov{position:fixed;inset:0;z-index:58;overflow:auto;background:rgba(0,0,0,.55);padding:20px 14px;display:none}.n-ov.on{display:block}
+.n-a{display:block;text-decoration:none;text-align:center;margin:6px 0}
+.n-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:16px;background:var(--soft);border:1px solid var(--bd);margin:6px 0;font-size:13px}
+textarea.in{resize:vertical;font-family:inherit}
+.n-sec .btn.on{outline:2px solid var(--acc)}
+</style></head>
+<body>
+
+<div class="fluid" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="cur" id="cur"></div></div>
+
+<div class="intro" id="intro" role="presentation">
+<div class="gov"><div class="gv"><svg class="chk" id="chk" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="gt1">भारत सरकार</div><div class="gt2">GOVERNMENT OF INDIA</div><div class="tri"><i></i><i></i><i></i></div><div class="gt3">Ministry of Health &amp; Family Welfare · Digital India</div></div></div>
+<div class="box">
+<div class="stage">
+<div class="ring"></div><div class="ring"></div>
+<div class="blob"></div><div class="blob two"></div>
+<svg class="n" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 84 V16 L80 84 V16"/></svg>
+</div>
+<div class="wm" aria-label="NIROVA"><span style="--i:0">N</span><span style="--i:1">I</span><span style="--i:2">R</span><span style="--i:3">O</span><span style="--i:4">V</span><span style="--i:5">A</span></div>
+<div class="tag2">Your health record, one scan away</div>
+</div>
+<div class="skiphint">Tap to skip</div>
+</div>
+
+<div class="wrap">
+
+<div class="glass hero">
+<div class="brand">
+<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".6" stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><path d="M50 4C74 4 96 22 96 50C96 78 74 96 48 96C22 96 4 76 4 50C4 24 26 4 50 4Z" fill="url(#lg)"><animate attributeName="d" dur="7s" repeatCount="indefinite" values="M50 4C74 4 96 22 96 50C96 78 74 96 48 96C22 96 4 76 4 50C4 24 26 4 50 4Z;M54 6C80 10 94 30 92 54C90 80 70 94 44 92C18 90 6 68 8 44C10 20 32 2 54 6Z;M50 4C74 4 96 22 96 50C96 78 74 96 48 96C22 96 4 76 4 50C4 24 26 4 50 4Z"/></path><path d="M30 72V28L70 72V28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><h1>NIROVA</h1><p>Digital health record · Awais Medical Care × City General Hospital</p></div>
+</div>
+<span class="badge">Record ID: NV-2026-00417 · Verified</span>
+<svg class="ecg" viewBox="0 0 600 50" preserveAspectRatio="none"><path d="M0 28 H120 L135 28 L145 6 L158 46 L170 18 L180 28 H300 L315 28 L325 6 L338 46 L350 18 L360 28 H480 L495 28 L505 6 L518 46 L530 18 L540 28 H600"/></svg>
+</div>
+
+<div class="phead">NIROVA Health Report · Divyanshu Singh · NV-2026-00417 · Printed <span id="pd"></span></div>
+
+<nav class="nav" aria-label="Sections"><a href="#home">Home</a><a href="#profile">Profile</a><a href="#queue">Queue</a><a href="#health">Health</a><a href="#records">Records</a><a href="#report">Report</a><a href="#meds">Medicines</a><a href="#emergency">Emergency</a><a href="#dir">Doctors</a><a href="#book">Book</a><a href="#" id="adm">Admin</a><a href="#qrs">QR &amp; PDF</a><a href="#contact">Contact Us</a><a href="#ai">AI Report Translator</a><a href="#sos">Emergency SOS</a><a href="#fam">Family Health Circle</a><a href="#rcv">Recovery Tracker</a><a href="#blood">BloodConnect</a><a href="#msafe">Medicine Safety</a><a href="#hosp">Smart Hospital</a><a href="#vault">Offline Health Vault</a></nav>
+
+<div class="glass" id="home" data-pg="home"><div class="row"><div class="av">DS</div><div><h2 id="hi" style="margin:0">Welcome</h2><p style="margin:2px 0 0;color:var(--mut)">Your health at a glance. Last checkup 20 Nov 2026.</p></div></div>
+<div class="vit" style="margin-top:14px"><div><b id="hq">–</b><small>Patients ahead</small></div><div><b id="hm">–</b><small>Medicines taken today</small></div><div><b>Gastritis</b><small>Under treatment</small></div></div></div>
+
+<div class="glass noprint" id="n_dashw" data-pg="home"><h2>NIROVA 2.0 dashboard</h2><div class="n-cards" id="n_dash"></div><p class="dim" style="margin:10px 0 0">Cards marked <i>demo</i> use sample data. New-feature data lives in this browser session until saved to the encrypted Offline Health Vault.</p></div>
+<div class="glass" id="profile" data-pg="profile"><h2>Patient profile</h2><div class="grid">
+<div class="kv"><small>Name</small><b>Divyanshu Singh</b></div><div class="kv"><small>Record ID</small><b>NV-2026-00417</b></div>
+<div class="kv"><small>Age / Sex</small><b>20 yrs / Male</b></div><div class="kv"><small>Blood group</small><b>B+</b></div>
+<div class="kv"><small>Weight</small><b>62 kg</b></div><div class="kv"><small>Primary doctor</small><b>Dr. Anugrah Ashish</b></div></div></div>
+
+<div class="glass" id="queue" data-pg="queue"><h2><span class="dot"></span>Smart appointment &amp; queue</h2>
+<div class="row" style="justify-content:space-between"><div><small style="color:var(--mut)">Your token</small><div class="tok" id="qt">A-27</div></div>
+<div><small style="color:var(--mut)">Now serving</small><div class="tok" id="qs" style="font-size:36px">A-22</div></div></div>
+<div class="grid" style="margin-top:14px"><div class="kv"><small>Patients ahead</small><b id="qa">4</b></div><div class="kv"><small>Estimated waiting time</small><b id="qw">24 min</b></div>
+<div class="kv" style="grid-column:1/-1"><small>Doctor availability</small><b>Dr. Anugrah Ashish · Available now · OPD 10:00 AM – 2:00 PM, Room 4</b></div></div>
+<p id="qm" style="color:var(--mut);font-size:13px;margin:10px 0 0">Demo queue: updates every few seconds.</p><div class="btns"><button class="btn" id="qr0">Restart demo</button></div></div>
+
+<div class="glass" id="health" data-pg="health"><h2>Health overview</h2>
+<div class="vit"><div><b>100.4&deg;F</b><small>Temperature</small></div><div><b>118/76</b><small>BP</small></div><div><b>84</b><small>Pulse</small></div><div><b>98%</b><small>SpO2</small></div></div>
+<div class="cg"><div class="kv"><b>Blood pressure (mmHg)</b><div id="c1"></div></div><div class="kv"><b>Heart rate (bpm)</b><div id="c2"></div></div>
+<div class="kv"><b>Temperature history (&deg;F)</b><div id="c3"></div></div>
+<div class="kv"><b>Progress</b><small>Vitamin D course, week 2 of 8</small><div class="bar"><i style="animation:none;width:25%"></i></div><small>Pantoprazole course complete</small><div class="bar"><i style="animation:none;width:100%"></i></div><small>Overall recovery</small><div class="bar"><i style="animation:none;width:60%"></i></div></div></div></div>
+
+<div class="glass" id="records" data-pg="records"><h2>Medical history</h2><div class="btns" style="margin:0" id="tabs"></div><div class="tl" id="rec"></div></div>
+
+<div class="glass" id="meds" data-pg="meds"><h2>Medicine reminders</h2><p id="mp" style="margin:0 0 6px;color:var(--mut)"></p><div id="ml"></div>
+<p style="font-size:13px;color:var(--mut)">Also: Antacid gel 10 ml after meals when pain occurs. Vitamin D3 60,000 IU once a week with milk.</p>
+<div class="btns"><button class="btn pri" id="nb">Turn on reminders</button></div></div>
+
+<div class="glass emg" id="emergency" data-pg="emergency"><h2>Emergency medical profile</h2><div class="grid">
+<div class="kv"><small>Emergency contact (primary)</small><b><a href="tel:+916201035456" style="color:inherit;text-decoration:none">+91 62010 35456</a></b></div><div class="kv"><small>Emergency contact (alternative)</small><b><a href="tel:+918409693799" style="color:inherit;text-decoration:none">+91 84096 93799</a></b></div><div class="kv"><small>Blood group</small><b>B+</b></div>
+<div class="kv"><small>Allergies</small><b>Penicillin (rash)</b></div><div class="kv"><small>Important medical information</small><b>Acute gastritis. Vitamin D deficiency. Avoid NSAIDs on empty stomach.</b></div></div></div>
+
+<div class="glass noprint" data-pg="emergency" id="n_empanel"><h2 style="color:var(--bad)">Emergency alert</h2>
+<label class="l" for="n_emsg">Emergency message (loaded automatically, editable)</label>
+<textarea class="in" id="n_emsg" rows="6" maxlength="600"></textarea>
+<button class="n-sos" data-n="sosOpen" aria-label="Send emergency alert and start alarm">SOS</button>
+<p class="dim" style="text-align:center">Pressing SOS starts a loud 10-second alarm, gets your location and prepares alerts for both emergency numbers (WhatsApp message, WhatsApp call, phone, SMS). Delivery is shown only when a service confirms acceptance.</p></div>
+
+<div class="glass qrbox" id="qrs" data-pg="qrs">
+<h2>Scan to view full record</h2>
+<div id="qrwrap"><div id="qr"></div></div>
+<div class="hint">Scan with any phone camera or QR scanner. The complete report opens as text.</div>
+<div class="btns" style="justify-content:center"><button class="btn pri" id="pf">Download full report (PDF)</button><button class="btn" id="pt">Download test reports (PDF)</button></div>
+<div style="width:100%"><b style="font-size:14px">Share with authorized doctors</b>
+<label class="chk2"><input type="checkbox" checked> Dr. Anugrah Ashish</label><label class="chk2"><input type="checkbox"> City General Hospital lab</label>
+<div class="btns"><button class="btn" id="sh">Share records</button></div><small style="color:var(--mut)">Access ends after 24 hours (demo).</small></div>
+</div>
+
+<div class="glass" data-pg="profile">
+<h2>Patient &amp; visit details</h2>
+<div class="grid">
+<div class="kv"><small>Patient name</small><b>Divyanshu Singh</b></div>
+<div class="kv"><small>Checkup date</small><b>20 Nov 2026</b></div>
+<div class="kv"><small>Medical center</small><b>Awais Medical Care</b></div>
+<div class="kv"><small>Hospital</small><b>City General Hospital</b></div>
+<div class="kv"><small>Referred by</small><b>Dr. Anugrah Ashish</b></div>
+<div class="kv"><small>Age / Sex</small><b>20 yrs / Male</b></div>
+</div></div>
+
+<div class="glass" data-pg="health">
+<h2>Vitals</h2>
+<div class="vit">
+<div><b>100.4&deg;F</b><small>Temperature</small></div>
+<div><b>118/76</b><small>BP (mmHg)</small></div>
+<div><b>84</b><small>Pulse (bpm)</small></div>
+<div><b>98%</b><small>SpO2</small></div>
+<div><b>62 kg</b><small>Weight</small></div>
+</div></div>
+
+<div class="glass" data-pg="health">
+<h2>Complaints &amp; diagnosis</h2>
+<ul><li>Fever with headache and body ache for 3 days</li><li>Burning pain in upper abdomen (stomach), worse on empty stomach</li><li>Persistent weakness and tiredness</li></ul>
+<p><b>Provisional diagnosis:</b> Acute Gastritis with Vitamin D deficiency.</p>
+</div>
+
+<div class="glass tests" data-pg="health">
+<h2>Test reports</h2>
+<div class="tbl"><table>
+<tr><th>Test</th><th>Result</th><th>Status</th></tr>
+<tr><td>Hemoglobin</td><td>12.8 g/dL</td><td><span class="tag ok">Normal</span></td></tr>
+<tr><td>WBC count</td><td>11,200 /&micro;L</td><td><span class="tag high">Slightly high</span></td></tr>
+<tr><td>Platelets</td><td>2.1 lakh /&micro;L</td><td><span class="tag ok">Normal</span></td></tr>
+<tr><td>Vitamin D (25-OH)</td><td>12 ng/mL <small>(ref 30–100)</small></td><td><span class="tag low">Deficient</span></td></tr>
+<tr><td>Urine routine</td><td>No sugar, no protein, pus cells 2–3/HPF</td><td><span class="tag ok">Normal</span></td></tr>
+</table></div>
+<p style="margin-top:14px"><b>Vitamin D level</b></p>
+<div class="bar"><i></i></div><small style="color:var(--mut)">12 ng/mL against a healthy level of 30+ ng/mL</small>
+<p style="margin-top:14px"><b>X-Ray (abdomen, erect view)</b></p>
+<ul><li><b>Findings:</b> Mild gas distension of the stomach with increased gas shadow in the upper abdomen (epigastric region). No free air, no obstruction.</li>
+<li><b>Pain site:</b> Upper middle abdomen, just below the ribs.</li>
+<li><b>Likely cause:</b> Irritation of the stomach lining from irregular meals, spicy or oily food and acid reflux.</li>
+<li><b>Impression:</b> Features suggestive of Acute Gastritis.</li></ul>
+</div>
+
+<div class="glass" data-pg="health">
+<h2>Weakness: why it is happening</h2>
+<p>Low Vitamin D (12 ng/mL) reduces muscle strength and energy, which explains the constant tiredness and body ache. Little sun exposure and a low-dairy diet are the usual causes.</p>
+</div>
+
+<div class="glass" data-pg="meds">
+<h2>Medicines prescribed</h2>
+<div class="tbl"><table>
+<tr><th>Medicine</th><th>Dose</th><th>Duration</th></tr>
+<tr><td><b>Paracetamol</b> 500 mg</td><td>1 tablet, twice a day after food</td><td>3 days</td></tr>
+<tr><td><b>Pantoprazole</b> 40 mg</td><td>1 tablet, morning before breakfast</td><td>7 days</td></tr>
+<tr><td><b>Antacid gel</b></td><td>10 ml, after meals when pain occurs</td><td>5 days</td></tr>
+<tr><td><b>Cholecalciferol</b> 60,000 IU</td><td>1 sachet with milk, once a week</td><td>8 weeks</td></tr>
+<tr><td><b>ORS</b></td><td>1 glass, twice a day</td><td>3 days</td></tr>
+</table></div></div>
+
+<div class="glass" data-pg="meds">
+<h2>Diet recommendations</h2>
+<p><b>Eat more of</b></p>
+<div><span class="pill">Milk</span><span class="pill">Curd</span><span class="pill">Paneer</span><span class="pill">Eggs</span><span class="pill">Mushrooms</span><span class="pill">Fortified cereals</span><span class="pill">Oats</span><span class="pill">Moong dal khichdi</span></div>
+<p><b>Vegetables</b></p>
+<div><span class="pill">Bottle gourd (lauki)</span><span class="pill">Pumpkin</span><span class="pill">Spinach</span><span class="pill">Carrot</span><span class="pill">Beetroot</span><span class="pill">Boiled potato</span></div>
+<p><b>Fruits</b></p>
+<div><span class="pill">Banana</span><span class="pill">Papaya</span><span class="pill">Stewed apple</span><span class="pill">Pomegranate</span><span class="pill">Coconut water</span></div>
+<p><b>Avoid for now</b></p>
+<div class="avoid"><span class="pill">Spicy food</span><span class="pill">Fried food</span><span class="pill">Pickles</span><span class="pill">Cold drinks</span><span class="pill">Tea or coffee on empty stomach</span></div>
+<p><b>Also:</b> 15–20 minutes of morning sunlight daily, small meals every 3–4 hours, and plenty of water.</p>
+</div>
+
+<div class="glass" id="dir" data-pg="dir"><h2>Bihar doctor &amp; hospital directory</h2>
+<p class="dim">Doctor, hospital, schedule and fee entries are editable initial entries <b>awaiting verification</b>. Confirm with the hospital before visiting. All locations are inside Bihar.</p>
+<div class="fil"><input class="in" id="q" placeholder="Search doctor, specialization, hospital, city" aria-label="Search">
+<select class="in" id="fc" aria-label="City"></select>
+<select class="in" id="fd" aria-label="OPD day"><option value="">Any OPD day</option></select>
+<select class="in" id="ft" aria-label="Time"><option value="">Any time</option><option value="m">Morning (before 12 PM)</option><option value="a">Afternoon (12–4 PM)</option><option value="e">Evening (after 4 PM)</option></select>
+<input class="in" id="ff" type="number" min="0" placeholder="Max fee (₹)" aria-label="Max fee">
+<select class="in" id="fr" aria-label="Rating"><option value="">Any rating</option><option value="3">3★ &amp; up</option><option value="4">4★ &amp; up</option></select>
+<select class="in" id="fs" aria-label="Sort"><option value="">Sort: Default</option><option value="rt">Highest rating</option><option value="fee">Lowest fee</option><option value="ex">Experience</option></select>
+<button class="btn" id="fx">Clear filters</button></div><div id="dl"></div></div>
+
+<div class="glass" id="book" data-pg="book"><h2 id="bh">Book an appointment</h2>
+<div class="fg"><div><label class="l" for="bd">Doctor</label><select class="in" id="bd"></select></div><div><label class="l" for="bl">Hospital</label><select class="in" id="bl"></select></div>
+<div><label class="l" for="bcity">Bihar city</label><input class="in" id="bcity" readonly></div><div><label class="l" for="bdt">Date</label><input class="in" id="bdt" type="date"></div>
+<div><label class="l" for="bs">Time slot</label><select class="in" id="bs"></select></div><div><label class="l" for="bf">Consultation fee</label><input class="in" id="bf" readonly></div>
+<div><label class="l" for="bn">Patient name</label><input class="in" id="bn" maxlength="60"></div><div><label class="l" for="ba">Age</label><input class="in" id="ba" type="number" min="0" max="120"></div>
+<div><label class="l" for="bp">Contact number</label><input class="in" id="bp" inputmode="tel" placeholder="10-digit mobile"></div></div>
+<p class="dim" id="bm"></p><div class="err" id="be" role="alert"></div>
+<div class="btns"><button class="btn pri" id="bsub">Confirm booking</button><button class="btn" id="bcx" hidden>Cancel reschedule</button></div>
+<div id="bc"></div><h2 style="margin-top:22px">My appointments (this device)</h2><div id="ma" class="tbl"></div></div>
+<div class="glass noprint" id="contact" data-pg="contact">
+<div class="ct-head"><span class="ct-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><h2>Contact Us</h2></div>
+<p class="ct-sub">Need help with your health record, queue or appointment? Call or message the NIROVA team directly.</p>
+<div class="ct-grid">
+<div class="ct-card"><div class="ct-lab"><span class="ct-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>Primary phone</div>
+<a class="ct-num" href="tel:+916201035456" aria-label="Call primary phone number 6201035456">+91 62010 35456</a>
+<div class="ct-act"><a class="ct-btn ct-call" href="tel:+916201035456"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call Now</a>
+<a class="ct-btn ct-wa" href="https://wa.me/916201035456?text=Hello%20NIROVA%2C%20I%20would%20like%20to%20get%20in%20touch." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp with 6201035456"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a></div></div>
+<div class="ct-card"><div class="ct-lab"><span class="ct-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>Alternative phone</div>
+<a class="ct-num" href="tel:+918409693799" aria-label="Call alternative phone number 8409693799">+91 84096 93799</a>
+<div class="ct-act"><a class="ct-btn ct-call" href="tel:+918409693799"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call Now</a>
+<a class="ct-btn ct-wa" href="https://wa.me/918409693799?text=Hello%20NIROVA%2C%20I%20would%20like%20to%20get%20in%20touch." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp with 8409693799"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a></div></div>
+</div>
+<p class="ct-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Tap <b>Call Now</b> to dial from your phone, or <b>WhatsApp</b> to start a chat instantly.</p>
+</div>
+
+<div class="glass noprint" id="ai" data-pg="ai"><h2>AI medical report translator</h2>
+<p class="dim">Upload a PDF, JPG or PNG report (or paste text). Text is read in your browser (PDF text / OCR); nothing is uploaded unless you configure an AI endpoint.</p>
+<div class="n-warn"><b>Medical disclaimer:</b> This tool only explains terms and compares numbers with the ranges printed in your report. It does not diagnose disease or prescribe medicine. Always discuss results with your doctor.</div>
+<input class="in" type="file" id="n_file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-label="Report file">
+<textarea class="in" id="n_rtxt" rows="5" style="margin-top:8px" aria-label="Report text" placeholder="…or paste report text, one test per line, e.g. Hemoglobin 12.8 g/dL 13.0-17.0"></textarea>
+<div class="btns"><button class="btn pri" data-n="rGo">Explain report</button><button class="btn" data-n="rDemo">Use sample text</button></div>
+<div class="err" id="n_rerr" role="alert"></div><div id="n_rout"></div></div>
+
+<div class="glass noprint n-sec" id="sos" data-pg="sos"><h2 style="color:var(--bad)">NIROVA SOS emergency network</h2>
+<button class="n-sos" data-n="sosOpen" aria-label="Emergency SOS">SOS</button>
+<p class="dim" style="text-align:center">Pressing SOS opens a confirmation screen. Nothing is sent automatically. Location is shared only after you allow it.</p>
+<div class="n-demo">In India, call <b>112</b> (all emergencies) or <b>108</b> (ambulance). Automatic contact alerts need a notification service (see setup notes); without it, SOS prepares SMS / WhatsApp drafts that you send yourself.</div></div>
+<div class="glass noprint" data-pg="sos"><h2>Emergency profile &amp; contacts</h2>
+<div class="fg"><div><label class="l" for="n_pn">Name</label><input class="in" id="n_pn" maxlength="60"></div><div><label class="l" for="n_pb">Blood group</label><select class="in" id="n_pb"></select></div>
+<div><label class="l" for="n_pa">Allergies</label><input class="in" id="n_pa" maxlength="120"></div><div><label class="l" for="n_pc">Existing conditions</label><input class="in" id="n_pc" maxlength="160"></div></div>
+<div class="btns"><button class="btn pri" data-n="profSave">Save profile</button></div>
+<h2 style="margin-top:16px">Emergency contacts</h2><div id="n_cl"></div>
+<div class="fg"><div><label class="l" for="n_cn">Contact name</label><input class="in" id="n_cn" maxlength="50"></div><div><label class="l" for="n_cr">Relation</label><input class="in" id="n_cr" maxlength="30"></div><div><label class="l" for="n_cp">Mobile (10 digits)</label><input class="in" id="n_cp" inputmode="tel" maxlength="14"></div></div>
+<div class="err" id="n_cerr" role="alert"></div><div class="btns"><button class="btn" data-n="cAdd">Add contact</button></div></div>
+
+<div class="glass noprint" id="fam" data-pg="fam"><h2>Family health circle</h2><div id="n_fl"></div><div id="n_fp"></div></div>
+<div class="glass noprint" data-pg="fam"><h2>Add family member</h2>
+<div class="fg"><div><label class="l" for="n_fn">Name</label><input class="in" id="n_fn" maxlength="50"></div><div><label class="l" for="n_fr">Relation</label><input class="in" id="n_fr" maxlength="30"></div><div><label class="l" for="n_fa">Age</label><input class="in" id="n_fa" type="number" min="0" max="120"></div><div><label class="l" for="n_fb">Blood group</label><select class="in" id="n_fb"></select></div>
+<div><label class="l" for="n_fh">Medical history</label><input class="in" id="n_fh" maxlength="160"></div><div><label class="l" for="n_fo">Access you grant</label><select class="in" id="n_fo"><option value="viewer">Viewer (read only)</option><option value="caregiver">Caregiver (view + mark medicines)</option></select></div></div>
+<div class="err" id="n_ferr" role="alert"></div><div class="btns"><button class="btn pri" data-n="fAdd">Add member</button></div></div>
+
+<div class="glass noprint" id="rcv" data-pg="rcv"><h2>Recovery journey tracker</h2><div class="row" style="justify-content:space-between"><b>Today's checklist</b><span id="n_rp" class="tag ok">0%</span></div><div class="bar"><i id="n_rb" style="animation:none;width:0;transition:width .6s"></i></div><div id="n_rcl"></div>
+<h2 style="margin-top:14px">Doctor's instructions</h2><ul><li>Pantoprazole in the morning before breakfast (from your record).</li><li>Avoid NSAIDs on an empty stomach; small meals every 3–4 hours.</li><li>Follow-up with Dr. Anugrah Ashish as advised (confirm date with the hospital).</li></ul>
+<p class="dim">Instructions shown are from your sample record. Doctors adding new instructions requires authenticated doctor accounts (backend) — not available in this frontend.</p></div>
+<div class="glass noprint" data-pg="rcv"><h2>Symptom journal &amp; follow-ups</h2>
+<div class="fg"><div><label class="l" for="n_ld">Date</label><input class="in" id="n_ld" type="date"></div><div><label class="l" for="n_lp">Pain (0–10)</label><input class="in" id="n_lp" type="number" min="0" max="10"></div><div><label class="l" for="n_lt">Temperature (°F)</label><input class="in" id="n_lt" type="number" step="0.1" min="90" max="110"></div><div><label class="l" for="n_ln">Notes</label><input class="in" id="n_ln" maxlength="200"></div></div>
+<div class="err" id="n_lerr" role="alert"></div><div class="btns"><button class="btn pri" data-n="lAdd">Save entry</button></div>
+<h2 style="margin-top:14px">Progress charts</h2><b style="font-size:13px">Pain level</b><div id="n_c1"></div><b style="font-size:13px">Checklist completion (%)</b><div id="n_c2"></div>
+<h2 style="margin-top:14px">Recovery timeline</h2><div class="tl" id="n_tl"></div>
+<h2 style="margin-top:14px">Follow-up schedule</h2><div id="n_fu"></div><div class="fg"><div><label class="l" for="n_ud">Date</label><input class="in" id="n_ud" type="date"></div><div><label class="l" for="n_un">Purpose</label><input class="in" id="n_un" maxlength="100"></div></div><div class="err" id="n_uerr" role="alert"></div><div class="btns"><button class="btn" data-n="uAdd">Add follow-up</button></div></div>
+
+<div class="glass noprint" id="blood" data-pg="blood"><h2>BloodConnect – donor network</h2>
+<div class="n-demo">Prototype: records live only in this browser tab. Donor phone numbers are collected for registration but are <b>never displayed</b>. Real donor matching and notification need a backend.</div>
+<h2 style="margin-top:8px">Find donors</h2><div class="fil"><select class="in" id="n_sb" aria-label="Blood group"></select><input class="in" id="n_sc" placeholder="City" aria-label="City" maxlength="40"><button class="btn pri" data-n="bSearch">Search</button><button class="btn" data-n="bDemo">Load demo donors</button></div><div id="n_bres"><p class="dim">Search to see available donors.</p></div></div>
+<div class="glass noprint" data-pg="blood"><h2>Register as donor</h2>
+<div class="fg"><div><label class="l" for="n_dn">Name</label><input class="in" id="n_dn" maxlength="50"></div><div><label class="l" for="n_db">Blood group</label><select class="in" id="n_db"></select></div><div><label class="l" for="n_dc">City</label><input class="in" id="n_dc" maxlength="40"></div><div><label class="l" for="n_dp">Mobile (kept private)</label><input class="in" id="n_dp" inputmode="tel" maxlength="14"></div><div><label class="l" for="n_ds">Availability</label><select class="in" id="n_ds"><option>Available</option><option>Unavailable</option></select></div></div>
+<label class="chk2"><input type="checkbox" id="n_dk"> I consent to be contacted only through NIROVA requests I can accept or decline.</label>
+<div class="err" id="n_derr" role="alert"></div><div class="btns"><button class="btn pri" data-n="dAdd">Register</button></div></div>
+<div class="glass noprint" data-pg="blood"><h2>Emergency blood request</h2>
+<div class="fg"><div><label class="l" for="n_qn">Patient name</label><input class="in" id="n_qn" maxlength="50"></div><div><label class="l" for="n_qb">Blood group</label><select class="in" id="n_qb"></select></div><div><label class="l" for="n_qu">Units</label><input class="in" id="n_qu" type="number" min="1" max="10" value="1"></div><div><label class="l" for="n_qh">Hospital &amp; city</label><input class="in" id="n_qh" maxlength="80"></div><div><label class="l" for="n_qp">Your mobile</label><input class="in" id="n_qp" inputmode="tel" maxlength="14"></div></div>
+<div class="err" id="n_qerr" role="alert"></div><div class="btns"><button class="btn pri" data-n="qAdd">Submit request</button></div><h2 style="margin-top:14px">Request status</h2><div id="n_ql"><p class="dim">No requests yet.</p></div></div>
+
+<div class="glass noprint" id="msafe" data-pg="msafe"><h2>Medicine safety &amp; expiry tracker</h2><div id="n_mc"><p class="dim">Your cabinet is empty. Add a medicine below.</p></div><div class="btns"><button class="btn" data-n="mNotif">Enable reminder notifications</button></div></div>
+<div class="glass noprint" data-pg="msafe"><h2>Add medicine</h2>
+<div class="fg"><div><label class="l" for="n_mn">Name</label><input class="in" id="n_mn" maxlength="60"></div><div><label class="l" for="n_mq">Quantity</label><input class="in" id="n_mq" type="number" min="0" max="999"></div><div><label class="l" for="n_ml">Low-stock alert at</label><input class="in" id="n_ml" type="number" min="0" max="999" value="5"></div><div><label class="l" for="n_me">Expiry date</label><input class="in" id="n_me" type="date"></div><div><label class="l" for="n_mt">Reminder time (optional)</label><input class="in" id="n_mt" type="time"></div></div>
+<div class="err" id="n_merr" role="alert"></div><div class="btns"><button class="btn pri" data-n="mAdd">Add to cabinet</button></div>
+<h2 style="margin-top:14px">Prescription history</h2><div id="n_ph"></div><div class="fg"><div><label class="l" for="n_hd">Date</label><input class="in" id="n_hd" type="date"></div><div><label class="l" for="n_hk">Doctor</label><input class="in" id="n_hk" maxlength="50"></div><div><label class="l" for="n_hm">Medicines prescribed</label><input class="in" id="n_hm" maxlength="160"></div></div><div class="err" id="n_herr" role="alert"></div><div class="btns"><button class="btn" data-n="hAdd">Add prescription</button></div>
+<h2 style="margin-top:14px">Medicine information</h2><div class="fil"><input class="in" id="n_mi" placeholder="Medicine name" aria-label="Medicine name" maxlength="60"><button class="btn" data-n="mInfo">Look up</button></div><div id="n_mo" class="dim">Information comes only from a data source you configure (NIROVA_CONFIG.medInfoApi). Nothing here recommends dose changes or substitutes — ask your doctor or pharmacist.</div></div>
+
+<div class="glass noprint" id="hosp" data-pg="hosp"><h2>Smart hospital crowd predictor</h2><div id="n_hb"></div><div class="btns" style="margin:0 0 8px"><button class="btn" data-n="hLoad">Refresh</button><span class="dim" id="n_hu"></span></div><div id="n_hl"></div></div>
+
+<div class="glass noprint" id="vault" data-pg="vault"><h2>Offline health vault</h2><div class="row" style="justify-content:space-between"><span id="n_vs" class="tag ok">Online</span><span class="dim" id="n_vt"></span></div>
+<p class="dim">Saves your emergency profile, contacts, medicines, family and recovery data encrypted (AES-GCM, key from your passphrase) on this device only. Full records are never put in a QR code.</p>
+<div class="fg"><div><label class="l" for="n_vp">Vault passphrase (min 8 characters)</label><input class="in" id="n_vp" type="password" autocomplete="off" maxlength="80"></div></div>
+<div class="err" id="n_verr" role="alert"></div>
+<div class="btns"><button class="btn pri" data-n="vSave">Encrypt &amp; save on this device</button><button class="btn" data-n="vOpen">Unlock &amp; view offline</button><button class="btn" data-n="vRestore">Restore into app</button><button class="btn" data-n="vSync">Sync to server</button><button class="btn" data-n="vDel">Remove local data</button></div><div id="n_vv"></div></div>
+<div class="glass noprint" data-pg="vault"><h2>Security architecture (production setup)</h2>
+<ul><li><b>Login &amp; roles:</b> patient, doctor, admin and caregiver accounts must be authenticated by a server (set <code>authApi</code>); this file deliberately has no client-side login because it could be bypassed.</li><li><b>Consent:</b> family sharing here is a per-member toggle; production sharing needs server-enforced consent records.</li><li><b>Storage:</b> use an encrypted database over HTTPS; add device authentication (WebAuthn / biometrics) before unlocking the vault.</li><li><b>Secrets:</b> AI, SMS/WhatsApp and hospital API keys belong on your server, never in this HTML.</li><li><b>Emergency data:</b> expose only a minimal, access-controlled emergency profile.</li></ul></div>
+<div class="glass noprint" id="report" data-pg="report"><h2>Healthcare report</h2>
+<p class="dim">Preview the complete report, then download it as a multi-page PDF. Anything missing from the record is shown as "Not provided" and is never invented; you can fill optional fields below.</p>
+<div class="fg"><div><label class="l" for="n_rq">Doctor qualifications (optional)</label><input class="in" id="n_rq" maxlength="80"></div><div><label class="l" for="n_ra">Hospital full address (optional)</label><input class="in" id="n_ra" maxlength="160"></div><div><label class="l" for="n_rt">Examination time (optional)</label><input class="in" id="n_rt" type="time"></div><div><label class="l" for="n_rf">Follow-up date / instructions (optional)</label><input class="in" id="n_rf" maxlength="160"></div></div>
+<div class="btns"><button class="btn pri rp-pdf" data-n="rpPdf" id="n_rpb">Download Full PDF</button><button class="btn" data-n="rpGen">New report ID &amp; refresh preview</button></div>
+<div class="err" id="n_rpe" role="alert"></div>
+<div class="rp" id="n_rpv" aria-label="Report preview"></div></div>
+<div class="n-ov" id="n_sosov" role="dialog" aria-modal="true"></div>
+<div class="glass" id="rcptwrap"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="glass ctf noprint"><div class="ctf-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Contact NIROVA</div>
+<div class="ctf-l"><a href="tel:+916201035456"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 62010 35456</a><a href="tel:+918409693799"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 84096 93799</a><a class="w" href="https://wa.me/916201035456" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a><a href="#contact" onclick="if(window.nvGo){nvGo('contact');return false}">Contact Us</a></div></div>
+<div class="foot">NIROVA · Prototype sample data for hackathon demonstration only. Not a real medical record.</div>
+</div>
+
+<button id="xb" aria-label="Exit or go back" title="Exit / Back">✕</button>
+<div class="ov" id="ov"><div class="ovi" id="ab"></div></div>
+<div class="ov top" id="mdl" role="dialog" aria-modal="true"><div class="glass" style="max-width:380px;margin:18vh auto 0"><h2 id="mt"></h2><p id="mx"></p><div class="btns"><button class="btn pri" id="my"></button><button class="btn" id="mn">Stay</button></div></div></div>
+<div class="ov top" id="bye" style="background:var(--bg)"><div class="glass" style="max-width:380px;margin:18vh auto 0;text-align:center"><h2>You have left NIROVA</h2><p class="dim">You can now close this tab or window.</p><button class="btn pri" id="re">Open NIROVA again</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+var intro=document.getElementById("intro");
+intro.addEventListener("click",function(){intro.classList.add("skip")});
+
+/* cursor-reactive fluid orb + glass highlights */
+var cur=document.getElementById("cur"),tx=innerWidth/2,ty=innerHeight/3,x=tx,y=ty;
+addEventListener("pointermove",function(e){
+tx=e.clientX;ty=e.clientY;
+var g=e.target.closest&&e.target.closest(".glass");
+if(g){var r=g.getBoundingClientRect();g.style.setProperty("--x",(e.clientX-r.left)+"px");g.style.setProperty("--y",(e.clientY-r.top)+"px")}
+},{passive:true});
+(function loop(){x+=(tx-x)*.08;y+=(ty-y)*.08;cur.style.transform="translate("+x+"px,"+y+"px)";requestAnimationFrame(loop)})();
+
+var text=[
+"NIROVA HEALTH RECORD NV-2026-00417",
+"Patient: Divyanshu Singh, 20/M",
+"Date: 20-Nov-2026",
+"Center: Awais Medical Care",
+"Hospital: City General Hospital",
+"Referred by: Dr. Anugrah Ashish",
+"VITALS: Temp 100.4F, BP 118/76, Pulse 84, SpO2 98%",
+"COMPLAINTS: Fever, headache, body ache x3 days; upper abdominal burning pain; weakness",
+"DIAGNOSIS: Acute Gastritis + Vitamin D deficiency",
+"TESTS: Hb 12.8 (N), WBC 11200 (high), Vit D 12 ng/mL (LOW), Urine routine normal",
+"X-RAY ABDOMEN: Gastric gas distension, epigastric region. Cause: acidity/irregular meals. Impression: Acute Gastritis",
+"WEAKNESS CAUSE: Vitamin D deficiency",
+"MEDICINES: Paracetamol 500mg 1-0-1 (3d); Pantoprazole 40mg 1 morning (7d); Antacid gel 10ml after meals (5d); Vit D3 60000IU weekly (8wk); ORS",
+"DIET: Milk, curd, paneer, eggs, oats; lauki, pumpkin, spinach, carrot; banana, papaya, apple, pomegranate",
+"AVOID: spicy/fried food, pickles, cold drinks",
+"Morning sunlight 15-20 min daily",
+"Sample data - prototype only"
+].join("\n");
+try{new QRCode(document.getElementById("qr"),{text:text,width:340,height:340,correctLevel:QRCode.CorrectLevel.L})}catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},K="nv-meds";
+/* govt chakra */
+var c=$("chk"),h='<circle class="rim" cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="9" style="fill:#9dbdff"/>';
+for(var i=0;i<24;i++){var a=i*Math.PI/12,b=a+Math.PI/24;
+h+='<line style="--i:'+i+'" x1="'+(100+14*Math.cos(a))+'" y1="'+(100+14*Math.sin(a))+'" x2="'+(100+84*Math.cos(a))+'" y2="'+(100+84*Math.sin(a))+'"/><circle class="dt" cx="'+(100+78*Math.cos(b))+'" cy="'+(100+78*Math.sin(b))+'" r="2.6"/>'}
+c.innerHTML=h;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},3200)}
+/* greeting */
+var hr=new Date().getHours();$("hi").textContent=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+", Divyanshu";
+$("pd").textContent=new Date().toLocaleDateString("en-IN");
+/* charts */
+function ch(id,ser,lab,lo,hi){var W=320,H=140,L=14,R=14,T=16,B=26,n=lab.length-1;
+var x=function(i){return L+i*(W-L-R)/n},y=function(v){return T+(hi-v)*(H-T-B)/(hi-lo)};
+var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Trend chart">';
+ser.forEach(function(S,k){var col=k?"var(--acc2)":"var(--acc)";
+s+='<polyline fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" points="'+S.map(function(v,i){return x(i)+","+y(v)}).join(" ")+'"/>';
+S.forEach(function(v,i){s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+col+'"/>';
+if(i==0||i==n)s+='<text x="'+x(i)+'" y="'+(y(v)-8)+'" font-size="10" fill="currentColor" text-anchor="'+(i?"end":"start")+'">'+v+'</text>'})});
+lab.forEach(function(l,i){s+='<text x="'+x(i)+'" y="'+(H-8)+'" font-size="9" fill="var(--mut)" text-anchor="'+(i==0?"start":i==n?"end":"middle")+'">'+l+'</text>'});
+$(id).innerHTML=s+"</svg>"}
+var D=["14 Nov","16 Nov","18 Nov","20 Nov","22 Nov","25 Nov"];
+ch("c1",[[124,121,122,118,117,116],[82,80,79,76,75,74]],D,60,135);
+ch("c2",[[92,90,88,84,80,76]],D,60,100);
+ch("c3",[[101.8,102.2,101.5,100.4,99.1,98.6]],D,97,103);
+/* records */
+var R={"Visits":[["20 Nov 2026","OPD visit, Awais Medical Care","Fever, stomach burning, weakness. Acute gastritis with Vitamin D deficiency."],["12 Aug 2026","General checkup, City General Hospital","Routine checkup. No issues found."],["03 Feb 2026","Viral fever, Awais Medical Care","Rest and fluids advised."]],
+"Prescriptions":[["20 Nov 2026","Dr. Anugrah Ashish","Pantoprazole, Paracetamol, Antacid gel, Cholecalciferol, ORS"],["03 Feb 2026","Dr. Anugrah Ashish","Paracetamol 500 mg, Cetirizine 10 mg"]],
+"Reports":[["20 Nov 2026","Blood, urine and X-ray","Hb, WBC, platelets, Vitamin D, urine routine, abdomen X-ray"],["12 Aug 2026","Blood tests","CBC and fasting sugar, both normal"]],
+"Consultations":[["20 Nov 2026","Dr. Anugrah Ashish","General Medicine, 15 min"],["12 Aug 2026","Dr. R. Sinha","General Medicine, 10 min"],["03 Feb 2026","Dr. Anugrah Ashish","General Medicine, 10 min"]]};
+function tab(k){$("rec").innerHTML=R[k].map(function(r){return "<div><b>"+r[0]+"</b><br>"+r[1]+"<br><small>"+r[2]+"</small></div>"}).join("");
+Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.textContent==k)})}
+Object.keys(R).forEach(function(k){var b=document.createElement("button");b.className="btn";b.textContent=k;b.onclick=function(){tab(k)};$("tabs").appendChild(b)});tab("Visits");
+/* medicines */
+var M=[["Pantoprazole 40 mg","07:30","Before breakfast"],["Paracetamol 500 mg","09:00","After food"],["ORS","12:00","1 glass"],["ORS","18:00","1 glass"],["Paracetamol 500 mg","21:00","After food"],["Vitamin D3 60,000 IU","Sun 08:00","With milk, weekly"]];
+var today=new Date().toDateString(),st={d:today,s:{}},told={};
+try{var z=JSON.parse(localStorage.getItem(K));if(z&&z.d==today)st=z}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function draw(){var n=0,t=M.length-1;$("ml").innerHTML="";
+M.forEach(function(m,i){var d=st.s[i];if(d&&i<t)n++;
+var e=document.createElement("div");e.className="med"+(d?" done":"");
+e.innerHTML="<div><b>"+m[0]+"</b><br><small>"+m[1]+" · "+m[2]+"</small></div>";
+var b=document.createElement("button");b.className="btn"+(d?" on":"");b.textContent=d?"Taken":"Pending";b.setAttribute("aria-pressed",!!d);
+b.onclick=function(){st.s[i]=!st.s[i];save();draw()};e.appendChild(b);$("ml").appendChild(e)});
+$("mp").textContent=n+" of "+t+" daily doses taken today";$("hm").textContent=n+"/"+t}
+draw();
+function due(){var d=new Date(),now=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+M.forEach(function(m,i){if(i<M.length-1&&!st.s[i]&&!told[i]&&now>=m[1]&&now<"23:59"&&(told[i]=1,1)&&Math.abs((parseInt(now)*60+parseInt(now.slice(3)))-(parseInt(m[1])*60+parseInt(m[1].slice(3))))<=10){
+var msg="Time for "+m[0]+" ("+m[2]+")";toast(msg);try{if(window.Notification&&Notification.permission=="granted")new Notification("NIROVA",{body:msg})}catch(e){}}})}
+setInterval(due,30000);due();
+$("nb").onclick=function(){try{if(window.Notification){Notification.requestPermission().then(function(p){toast(p=="granted"?"Reminders are on. Keep this page open.":"Notifications blocked. In-page alerts still work.")});return}}catch(e){}toast("In-page reminders are on.")}
+/* queue demo */
+var sv,tk=27;function qd(){var a=tk-sv-1;$("qs").textContent="A-"+sv;$("qa").textContent=Math.max(a,0);$("hq").textContent=Math.max(a,0);
+$("qw").textContent=a>0?a*6+" min":"Your turn";$("qm").textContent=a>0?"Demo queue: updates every few seconds.":"It is your turn. Please go to Room 4."}
+function qr(){sv=22;qd()}qr();$("qr0").onclick=qr;
+setInterval(function(){if(tk-sv-1>0){sv++;qd();if(tk-sv-1==0)toast("Your token A-27 is next. Go to Room 4.")}},7000);
+/* PDF */
+function pdf(t){document.body.classList.toggle("pt",!!t);setTimeout(function(){window.print()},80)}
+addEventListener("afterprint",function(){document.body.classList.remove("pt")});
+$("pf").onclick=function(){pdf(0)};$("pt").onclick=function(){pdf(1)};
+$("sh").onclick=function(){var who=[].filter.call(document.querySelectorAll(".chk2 input"),function(i){return i.checked}).map(function(i){return i.parentNode.textContent.trim()});
+if(!who.length){toast("Select at least one doctor first.");return}
+var tx="NIROVA record NV-2026-00417 for Divyanshu Singh. Shared with: "+who.join(", ");
+if(navigator.share){navigator.share({title:"NIROVA record",text:tx}).catch(function(){})}else{try{navigator.clipboard.writeText(tx)}catch(e){}toast("Shared with "+who.join(", ")+" (demo)")}}
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],CT=["Patna","Gaya","Aurangabad","Sasaram","Dehri-on-Sone","Muzaffarpur","Bhagalpur","Darbhanga"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return("0"+n).slice(-2)}
+function m2t(m){var h=Math.floor(m/60),x=m%60;return(h%12||12)+":"+pad(x)+" "+(h<12?"AM":"PM")}
+function hh(m){return pad(Math.floor(m/60))+":"+pad(m%60)}
+function t2m(s){var p=s.split(":");return+p[0]*60+ +p[1]}
+function se(s){return m2t(s[0])+" – "+m2t(s[1])}
+function dk(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dayOf(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},3200)}
+function P(spec){var o=[[],[],[],[],[],[],[]];spec.split(";").forEach(function(p){var a=p.split("@"),ds=[];a[0].split(",").forEach(function(x){if(x.indexOf("-")>-1){var r=x.split("-");for(var i=+r[0];i<=+r[1];i++)ds.push(i)}else ds.push(+x)});ds.forEach(function(i){o[i]=a[1].split("+").map(function(r){return r.split("-").map(t2m)})})});return o}
+var W1="1-5@10:00-14:00;6@10:00-13:00";
+var SEED=[
+{n:"Dr. Ankit Kumar",s:"General Physician",t:"Fever, cold, cough, common infections and general health concerns",L:[["NIROVA Multispeciality Hospital","Patna",W1],["NIROVA Care Centre","Gaya",W1]]},
+{n:"Dr. Pankaj",s:"Cardiologist",t:"Heart-related conditions and cardiovascular health",L:[["HeartCare Advanced Hospital","Gaya","1,3,5@11:00-15:00;6@16:00-19:00"],["HeartCare Clinic","Patna","1,3,5@11:00-15:00;6@16:00-19:00"]]},
+{n:"Dr. Jivendra Raj",s:"Orthopedic Specialist",t:"Bone, joint and muscle problems",L:[["OrthoLife Bone & Joint Hospital","Sasaram","1-5@9:00-13:00;6@9:00-12:00"],["OrthoLife Clinic","Patna","1-5@9:00-13:00;6@9:00-12:00"]]},
+{n:"Dr. Sahil Sameer",s:"Dermatologist",t:"Skin conditions, acne, rashes and hair/scalp concerns",L:[["SkinWell Dermatology Hospital","Aurangabad","2-6@12:00-17:00"],["SkinWell Clinic","Patna","2-6@12:00-17:00"]]},
+{n:"Dr. Avyas Haijo",s:"Pediatrician",t:"Children's health and common childhood illnesses",L:[["ChildCare Multispeciality Hospital","Muzaffarpur","1-5@10:00-16:00;6@10:00-14:00"],["ChildCare Clinic","Gaya","1-5@10:00-16:00;6@10:00-14:00"]]},
+{n:"Dr. Anugrah Ashish",s:"General Physician",t:"General health concerns, fever and common infections",L:[["City General Hospital","Patna","1-6@10:00-14:00","4"]]}];
+function seed(){return{docs:SEED.map(function(d,i){return{id:"d"+(i+1),n:d.n,s:d.s,t:d.t,x:null,L:d.L.map(function(l,j){return{id:"l"+(i+1)+"_"+(j+1),h:l[0],c:l[1],a:"",r:l[3]||"",p:"",f:300,sl:30,o:P(l[2]),lv:[]}})}}),ap:[],rv:[]}}
+var K="nv-dir-v1",DB=null,ADM=false,ed=null,ro=null;
+try{DB=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!DB||!DB.docs)DB=seed();
+function save(){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}}
+function doc(id){return DB.docs.filter(function(x){return x.id==id})[0]}
+function findLoc(id){for(var i=0;i<DB.docs.length;i++)for(var j=0;j<DB.docs[i].L.length;j++)if(DB.docs[i].L[j].id==id)return{d:DB.docs[i],l:DB.docs[i].L[j]}}
+function apt(id){return DB.ap.filter(function(a){return a.id==id})[0]}
+function slots(d,l,ds,ig){if(!ds||ds<dk(new Date()))return[];var dt=dayOf(ds);if(isNaN(dt)||l.lv.indexOf(ds)>-1)return[];var n=new Date(),isT=ds==dk(n),nm=n.getHours()*60+n.getMinutes(),out=[];
+(l.o[dt.getDay()]||[]).forEach(function(s){for(var m=s[0];m+l.sl<=s[1];m+=l.sl){if(isT&&m<=nm)continue;
+if(DB.ap.some(function(a){return a.st=="Booked"&&a.d==d.id&&a.dt==ds&&a.tm==hh(m)&&a.id!=ig}))continue;out.push(m)}});return out}
+function next(d,l){for(var i=0;i<60;i++){var x=new Date();x.setDate(x.getDate()+i);var s=slots(d,l,dk(x));if(s.length)return{i:i,x:x,m:s[0],ds:dk(x)}}return null}
+function nx(n){return(n.i==0?"Today":n.i==1?"Tomorrow":DN[n.x.getDay()])+", "+n.x.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" at "+m2t(n.m)}
+function status(l){var n=new Date(),nm=n.getHours()*60+n.getMinutes(),ss=l.o[n.getDay()]||[];if(l.lv.indexOf(dk(n))>-1)return{k:"low",t:"On leave today"};if(!ss.length)return{k:"low",t:"Closed today"};
+for(var i=0;i<ss.length;i++){if(nm>=ss[i][0]&&nm<ss[i][1])return{k:"ok",t:"OPD open now until "+m2t(ss[i][1])};if(nm<ss[i][0])return{k:"high",t:"Not open yet · opens "+m2t(ss[i][0])}}return{k:"low",t:"Today's OPD has ended"}}
+function rating(id){var v=DB.rv.filter(function(r){return r.d==id&&r.v}),dist=[0,0,0,0,0,0],s=0;v.forEach(function(r){dist[r.st]++;s+=r.st});return{n:v.length,avg:v.length?s/v.length:0,dist:dist}}
+function stars(a){var f=Math.round(a);return'<span class="st" aria-label="'+a.toFixed(1)+' out of 5">'+"★".repeat(f)+"☆".repeat(5-f)+"</span>"}
+function ask(t,x,ok,cb){$("mt").textContent=t;$("mx").textContent=x;$("my").textContent=ok;$("mdl").classList.add("on");$("my").onclick=function(){$("mdl").classList.remove("on");cb()};$("mn").onclick=function(){$("mdl").classList.remove("on")}}
+
+/* ---------- directory ---------- */
+$("fc").innerHTML='<option value="">Any Bihar city</option>'+CT.map(function(c){return"<option>"+c+"</option>"}).join("");
+$("fd").innerHTML+=[1,2,3,4,5,6,0].map(function(i){return'<option value="'+i+'">'+DN[i]+"</option>"}).join("");
+function locHTML(d,l){var s=status(l),n=next(d,l),td=new Date().getDay();
+var rows=[1,2,3,4,5,6,0].map(function(i){var ss=l.o[i]||[];return"<tr"+(i==td?' class="today"':"")+"><td>"+DN[i]+(i==td?" (today)":"")+"</td><td>"+(ss.length?ss.map(se).join(", "):"Closed")+'</td><td><span class="tag '+(ss.length?"ok":"low")+'">'+(ss.length?"Open":"Closed")+"</span></td></tr>"}).join("");
+return'<div class="lc"><b>'+esc(l.h)+"</b> · "+esc(l.c)+", Bihar <span class=\"tag "+s.k+'">'+s.t+'</span><br><small class="dim">Address: '+(esc(l.a)||"Not added yet")+" · Room: "+(esc(l.r)||"Not added")+" · Phone: "+(esc(l.p)||"Not added")+" · Fee: ₹"+l.f+" (sample, awaiting verification) · Slot: "+l.sl+' min</small><br><small>Next available: <b>'+(n?nx(n):"No slots in the next 60 days")+'</b></small><div class="tbl"><table class="sm"><tr><th>Day</th><th>OPD timing</th><th>Status</th></tr>'+rows+'</table></div><div class="btns"><button class="btn pri mini" data-bk="'+l.id+'">Book here</button></div></div>'}
+function revHTML(d,r){var v=DB.rv.filter(function(x){return x.d==d.id}),u=v.filter(function(x){return!x.v}),ve=v.filter(function(x){return x.v});
+var dist=[5,4,3,2,1].map(function(k){return'<div class="dist"><span>'+k+'★</span><div class="bar"><i style="width:'+(r.n?r.dist[k]*100/r.n:0)+'%"></i></div><span>'+r.dist[k]+"</span></div>"}).join("");
+function li(x){return'<div class="kv" style="margin:6px 0"><span class="st">'+"★".repeat(x.st)+"</span> <b>"+esc(x.n)+"</b> <small>"+(x.v?"Verified patient":"Unverified – pending admin check")+" · "+esc(x.dt)+"</small><br>"+esc(x.tx)+"</div>"}
+return'<details'+(ro==d.id?" open":"")+'><summary style="cursor:pointer;margin-top:10px">Reviews &amp; ratings ('+r.n+' verified'+(u.length?", "+u.length+" pending":"")+")</summary>"+(r.n?"":'<p class="dim">No verified reviews yet.</p>')+(r.n?"<div>"+dist+"</div>":"")+ve.map(li).join("")+u.map(li).join("")+
+'<div class="fg" data-rf="'+d.id+'"><div><label class="l">Your name</label><input class="in rn" maxlength="40"></div><div><label class="l">Rating</label><select class="in rs"><option value="">Select</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div><div><label class="l">Appointment ID (optional, verifies review)</label><input class="in ra"></div><div style="grid-column:1/-1"><label class="l">Review</label><textarea class="in rt" rows="2" maxlength="500"></textarea></div></div><div class="err"></div><button class="btn mini" data-rv="'+d.id+'">Submit review</button></details>'}
+function renderDir(){var q=$("q").value.trim().toLowerCase(),fc=$("fc").value,fd=$("fd").value,ft=$("ft").value,ff=parseFloat($("ff").value),fr=+$("fr").value||0,fs=$("fs").value,out=[];
+DB.docs.forEach(function(d){var r=rating(d.id);if(fr&&(!r.n||r.avg<fr))return;
+var ls=d.L.filter(function(l){if(fc&&l.c!=fc)return false;if(fd!==""&&!(l.o[+fd]||[]).length)return false;
+if(ft){var R={m:[0,720],a:[720,960],e:[960,1440]}[ft],ds=fd!==""?[+fd]:[0,1,2,3,4,5,6];if(!ds.some(function(k){return(l.o[k]||[]).some(function(s){return s[0]<R[1]&&s[1]>R[0]})}))return false}
+if(!isNaN(ff)&&l.f>ff)return false;if(q&&(d.n+" "+d.s+" "+d.t+" "+l.h+" "+l.c).toLowerCase().indexOf(q)<0)return false;return true});
+if(ls.length)out.push({d:d,r:r,ls:ls})});
+if(fs=="rt")out.sort(function(a,b){return(b.r.n?b.r.avg:-1)-(a.r.n?a.r.avg:-1)});
+if(fs=="fee")out.sort(function(a,b){return Math.min.apply(0,a.ls.map(function(l){return l.f}))-Math.min.apply(0,b.ls.map(function(l){return l.f}))});
+if(fs=="ex")out.sort(function(a,b){return(b.d.x==null?-1:b.d.x)-(a.d.x==null?-1:a.d.x)});
+$("dl").innerHTML=out.length?out.map(function(o){var d=o.d,ini=d.n.replace(/^Dr\.?\s*/,"").split(" ").map(function(w){return w[0]}).slice(0,2).join("").toUpperCase();
+return'<div class="dc"><div class="row"><div class="av" style="width:52px;height:52px;font-size:18px">'+esc(ini)+'</div><div style="flex:1"><b style="font-size:16px">'+esc(d.n)+'</b> <span class="tag high">Awaiting verification</span><br>'+esc(d.s)+' · <small class="dim">'+(d.x==null?"Experience not provided":d.x+" yrs experience")+'</small><br><small>Treats: '+esc(d.t)+"</small><br>"+(o.r.n?stars(o.r.avg)+" <b>"+o.r.avg.toFixed(1)+"</b>/5 · "+o.r.n+" verified reviews":'<span class="dim">No ratings yet</span>')+"</div></div>"+o.ls.map(function(l){return locHTML(d,l)}).join("")+revHTML(d,o.r)+"</div>"}).join(""):'<p class="dim">No doctors match these filters. Try Clear filters.</p>'}
+["q","fc","fd","ft","ff","fr","fs"].forEach(function(i){$(i).addEventListener("input",renderDir)});
+$("fx").onclick=function(){["q","fc","fd","ft","ff","fr","fs"].forEach(function(i){$(i).value=""});renderDir()};
+$("dl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.bk)startBook(b.dataset.bk);
+if(b.dataset.rv){var c=b.parentNode.querySelector("[data-rf]"),er=b.parentNode.querySelector(".err"),n=c.querySelector(".rn").value.trim(),s=+c.querySelector(".rs").value,t=c.querySelector(".rt").value.trim(),id=c.querySelector(".ra").value.trim().toUpperCase();
+if(n.length<2)return er.textContent="Enter your name.";if(!(s>=1&&s<=5))return er.textContent="Choose a rating from 1 to 5.";if(t.length<5)return er.textContent="Write at least 5 characters.";
+var a=id&&apt(id),v=!!(a&&a.d==b.dataset.rv&&a.st!="Cancelled");if(id&&!v)return er.textContent="Appointment ID does not match this doctor.";
+DB.rv.push({id:"r"+Date.now(),d:b.dataset.rv,n:n,st:s,tx:t,v:v,dt:new Date().toLocaleDateString("en-IN")});save();ro=b.dataset.rv;renderDir();toast(v?"Review added and verified.":"Review saved as unverified until an admin verifies it.")}});
+setInterval(function(){if(!$("dl").contains(document.activeElement))renderDir()},60000);
+
+/* ---------- booking ---------- */
+function fillDocs(){var v=$("bd").value;$("bd").innerHTML='<option value="">Select doctor</option>'+DB.docs.map(function(d){return'<option value="'+d.id+'">'+esc(d.n)+" — "+esc(d.s)+"</option>"}).join("");$("bd").value=v}
+function fillLocs(){var d=doc($("bd").value);$("bl").innerHTML='<option value="">Select hospital</option>'+(d?d.L.map(function(l){return'<option value="'+l.id+'">'+esc(l.h)+" — "+esc(l.c)+"</option>"}).join(""):"")}
+function fillSlots(){var f=findLoc($("bl").value),ds=$("bdt").value,m=$("bm");$("bs").innerHTML='<option value="">Select time slot</option>';m.textContent="";if(!f||!ds)return;
+var ls=slots(f.d,f.l,ds,ed);if(!ls.length){var n=next(f.d,f.l);m.textContent=(ds<dk(new Date())?"This date is in the past. ":"No bookable slots on this date (closed day, leave, outside OPD or fully booked). ")+(n?"Next available: "+nx(n):"");return}
+$("bs").innerHTML+=ls.map(function(x){return'<option value="'+hh(x)+'">'+m2t(x)+"</option>"}).join("")}
+function onLoc(){var f=findLoc($("bl").value);$("bcity").value=f?f.l.c:"";$("bf").value=f?"₹ "+f.l.f:"";fillSlots()}
+$("bdt").min=dk(new Date());
+$("bd").onchange=function(){fillLocs();onLoc()};$("bl").onchange=onLoc;$("bdt").onchange=fillSlots;
+function startBook(lid){var f=findLoc(lid);fillDocs();$("bd").value=f.d.id;fillLocs();$("bl").value=lid;onLoc();window.nvGo&&window.nvGo("book")}
+function er(m){$("be").textContent=m;return 0}
+function endEd(){ed=null;$("bh").textContent="Book an appointment";$("bsub").textContent="Confirm booking";$("bcx").hidden=true;["bd","bl","bn","ba","bp"].forEach(function(i){$(i).disabled=false})}
+$("bcx").onclick=endEd;
+$("bsub").onclick=function(){$("be").textContent="";var f=findLoc($("bl").value),ds=$("bdt").value,tm=$("bs").value,n=$("bn").value.trim(),ag=$("ba").value,p=$("bp").value.replace(/[\s-]/g,"");
+if(!f)return er("Select a doctor and a hospital.");if(!ds)return er("Select an appointment date.");if(ds<dk(new Date()))return er("You cannot book an appointment in the past.");
+if(!tm)return er("Select an available time slot.");if(n.length<2)return er("Enter the patient name.");if(ag===""||!(+ag>=0&&+ag<=120))return er("Enter a valid age (0–120).");
+if(!/^(\+91)?[6-9]\d{9}$/.test(p))return er("Enter a valid 10-digit Indian mobile number.");
+if(slots(f.d,f.l,ds,ed).indexOf(t2m(tm))<0)return er("That slot is not available (closed, past or already booked). Choose another.");
+var a;if(ed){a=apt(ed);a.d=f.d.id;a.l=f.l.id;a.dn=f.d.n;a.h=f.l.h;a.c=f.l.c;a.dt=ds;a.tm=tm;a.fee=f.l.f;a.st="Booked";toast("Appointment rescheduled.");endEd()}
+else{var id;do{id="NV-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()}while(apt(id));
+a={id:id,d:f.d.id,l:f.l.id,dn:f.d.n,h:f.l.h,c:f.l.c,dt:ds,tm:tm,pn:n,pa:ag,pp:p,fee:f.l.f,st:"Booked",cr:new Date().toISOString()};DB.ap.push(a)}
+save();$("bs").value="";fillSlots();renderMine();renderDir();
+$("bc").innerHTML='<div class="kv" style="margin-top:12px"><b>Booking confirmed</b><br>ID: <b>'+esc(a.id)+"</b><br>"+esc(a.dn)+" · "+esc(a.h)+", "+esc(a.c)+", Bihar<br>"+esc(a.dt)+" at "+m2t(t2m(a.tm))+" · Fee ₹"+a.fee+'<br><small class="dim">Details are awaiting verification with the hospital.</small><div class="btns"><button class="btn mini" data-rc="'+a.id+'">Print receipt</button></div></div>'};
+function renderMine(){var l=DB.ap.slice().sort(function(a,b){return(a.dt+a.tm)<(b.dt+b.tm)?-1:1}),now=dk(new Date())+" "+hh(new Date().getHours()*60+new Date().getMinutes());
+$("ma").innerHTML=l.length?'<table class="sm"><tr><th>ID</th><th>Doctor · Hospital, City</th><th>When</th><th>Status</th><th></th></tr>'+l.map(function(a){var up=a.st=="Booked"&&(a.dt+" "+a.tm)>now;return"<tr><td>"+esc(a.id)+"</td><td>"+esc(a.dn)+" · "+esc(a.h)+", "+esc(a.c)+"</td><td>"+esc(a.dt)+" "+m2t(t2m(a.tm))+'</td><td><span class="tag '+(a.st=="Booked"?"ok":"low")+'">'+a.st+'</span></td><td class="btns" style="margin:0">'+(up?'<button class="btn mini" data-rs="'+a.id+'">Reschedule</button><button class="btn mini" data-ca="'+a.id+'">Cancel</button>':"")+'<button class="btn mini" data-rc="'+a.id+'">Receipt</button></td></tr>'}).join("")+"</table>":'<p class="dim">No appointments yet.</p>'}
+$("book").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.rc){var a=apt(d.rc);$("rcptwrap").innerHTML="<h2>NIROVA Appointment Receipt</h2><p><b>ID:</b> "+esc(a.id)+"<br><b>Patient:</b> "+esc(a.pn)+", "+esc(a.pa)+" yrs · "+esc(a.pp)+"<br><b>Doctor:</b> "+esc(a.dn)+"<br><b>Hospital:</b> "+esc(a.h)+", "+esc(a.c)+", Bihar<br><b>Date &amp; time:</b> "+esc(a.dt)+" "+m2t(t2m(a.tm))+"<br><b>Fee:</b> ₹"+a.fee+"<br><b>Status:</b> "+a.st+"</p><p class=\"dim\">Prototype entries awaiting verification. Confirm with the hospital.</p>";document.body.classList.add("pr");setTimeout(function(){window.print()},80)}
+if(d.ca)ask("Cancel appointment?","Appointment "+d.ca+" will be cancelled and the slot freed.","Cancel appointment",function(){apt(d.ca).st="Cancelled";save();renderMine();renderDir();toast("Appointment cancelled.")});
+if(d.rs){var a2=apt(d.rs);ed=a2.id;fillDocs();$("bd").value=a2.d;fillLocs();$("bl").value=a2.l;onLoc();$("bdt").value="";fillSlots();["bd","bl","bn","ba","bp"].forEach(function(i){$(i).disabled=true});$("bn").value=a2.pn;$("ba").value=a2.pa;$("bp").value=a2.pp;$("bh").textContent="Reschedule "+a2.id;$("bsub").textContent="Confirm reschedule";$("bcx").hidden=false;$("bd").scrollIntoView({behavior:"smooth"})}});
+addEventListener("afterprint",function(){document.body.classList.remove("pr")});
+
+/* ---------- admin (DEMO ONLY: client-side check is NOT secure authentication) ---------- */
+var AU="Divyanshu Singh",AP="2026",AT=0,E={d:null,l:null,o:null},TB=["Overview","Doctors","Hospitals","OPD schedules","Appointments","Reviews"];
+function fld(l,id,v,t,x){return'<div><label class="l" for="'+id+'">'+l+'</label><input class="in" id="'+id+'" type="'+(t||"text")+'" value="'+esc(v)+'" '+(x||"")+"></div>"}
+function showLogin(){ADM=false;$("ab").innerHTML='<div class="glass" style="max-width:420px;margin:6vh auto 0"><h2>Admin Login</h2><form id="lf" autocomplete="off">'+fld("Username","au","")+'<div style="margin-top:8px"><label class="l" for="ap">Password</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" id="ap" type="password" autocomplete="off"><button type="button" class="btn" id="sp" aria-pressed="false">Show</button></div></div><div class="err" id="le" role="alert"></div><button class="btn pri" type="submit">Login</button></form><p class="dim" style="margin-top:14px">Demo only. A password in frontend JavaScript is not secure and anyone can read it. Real healthcare sites need server-side authentication, hashed passwords, secure sessions and server-enforced authorization.</p></div>';
+$("sp").onclick=function(){var s=$("ap").type=="password";$("ap").type=s?"text":"password";this.textContent=s?"Hide":"Show";this.setAttribute("aria-pressed",s)};
+$("lf").onsubmit=function(e){e.preventDefault();if($("au").value.trim()===AU&&$("ap").value===AP){ADM=true;toast("Login successful. Welcome, "+AU+".");AT=0;aRender()}else{$("ap").value="";$("ap").type="password";$("sp").textContent="Show";$("le").textContent="Incorrect username or password. Please try again."}}}
+function openAdmin(){$("ov").classList.add("on");ADM?aRender():showLogin()}
+function closeAdmin(){ADM=false;$("ab").innerHTML="";$("ov").classList.remove("on")}
+$("adm").onclick=function(e){e.preventDefault();openAdmin()};
+function csv(){var h=["Appointment ID","Patient","Age","Phone","Doctor","Hospital","City","Date","Time","Fee","Status","Created"];function c(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+var t=[h.map(c).join(",")].concat(DB.ap.map(function(a){return[a.id,a.pn,a.pa,a.pp,a.dn,a.h,a.c,a.dt,a.tm,a.fee,a.st,a.cr].map(c).join(",")})).join("\r\n"),u=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="nirova-appointments.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},500)}
+function aRender(){if(!ADM)return showLogin();var up=DB.ap.filter(function(a){return a.st=="Booked"&&(a.dt+" "+a.tm)>dk(new Date())+" "+hh(new Date().getHours()*60+new Date().getMinutes())}).length,h='<div class="glass"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Admin Dashboard</h2><button class="btn" data-a="out">Logout</button></div><div class="btns">'+TB.map(function(t,i){return'<button class="btn'+(i==AT?" on":"")+'" data-a="tab" data-i="'+i+'">'+t+"</button>"}).join("")+'</div></div><div class="glass">',ls=[];
+DB.docs.forEach(function(d){d.L.forEach(function(l){ls.push({d:d,l:l})})});
+if(AT==0)h+='<div class="vit"><div><b>'+DB.docs.length+"</b><small>Total doctors</small></div><div><b>"+ls.length+"</b><small>Total hospitals</small></div><div><b>"+DB.ap.length+"</b><small>Total appointments</small></div><div><b>"+up+"</b><small>Upcoming</small></div></div><p class=\"dim\">Data is saved only in this browser (localStorage). Use a real backend for production.</p>";
+if(AT==1){var d=E.d&&doc(E.d);h+="<h2>"+(d?"Edit doctor":"Add doctor")+'</h2><div class="fg">'+fld("Name","dn",d?d.n:"")+fld("Specialization","ds",d?d.s:"")+fld("Conditions treated","dt",d?d.t:"")+fld("Experience (years)","dx",d&&d.x!=null?d.x:"","number",'min="0" max="70"')+'</div><div class="err" id="ae"></div><div class="btns"><button class="btn pri" data-a="sd">Save doctor</button>'+(d?'<button class="btn" data-a="cd">Cancel edit</button>':"")+'</div><div class="tbl"><table class="sm"><tr><th>Doctor</th><th>Specialization</th><th>Locations</th><th></th></tr>'+DB.docs.map(function(x){return"<tr><td>"+esc(x.n)+"</td><td>"+esc(x.s)+"</td><td>"+x.L.length+'</td><td class="btns" style="margin:0"><button class="btn mini" data-a="ed" data-i="'+x.id+'">Edit</button><button class="btn mini" data-a="rd" data-i="'+x.id+'">Remove</button></td></tr>'}).join("")+"</table></div>"}
+if(AT==2){var f=E.l&&findLoc(E.l),l=f?f.l:{};h+="<h2>"+(f?"Edit hospital":"Add hospital")+'</h2><div class="fg"><div><label class="l" for="hd">Assigned doctor</label><select class="in" id="hd">'+DB.docs.map(function(x){return'<option value="'+x.id+'"'+(f&&f.d.id==x.id?" selected":"")+">"+esc(x.n)+"</option>"}).join("")+"</select></div>"+fld("Hospital name","hn",l.h||"")+'<div><label class="l" for="hc">City (Bihar only)</label><select class="in" id="hc">'+CT.map(function(c){return"<option"+(l.c==c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+fld("Full address","ha",l.a||"")+fld("Room number","hr",l.r||"")+fld("Contact number","hp",l.p||"")+fld("Consultation fee (₹)","hf",l.f==null?"":l.f,"number",'min="0"')+'<div><label class="l" for="hs">Slot length</label><select class="in" id="hs">'+[10,15,20,30,45,60].map(function(m){return"<option"+((l.sl||30)==m?" selected":"")+" value=\""+m+'">'+m+" min</option>"}).join("")+'</select></div></div><div class="err" id="ae"></div><div class="btns"><button class="btn pri" data-a="sl">Save hospital</button>'+(f?'<button class="btn" data-a="cl">Cancel edit</button>':"")+'</div><div class="tbl"><table class="sm"><tr><th>Hospital · City</th><th>Doctor</th><th>Room</th><th>Fee</th><th></th></tr>'+ls.map(function(o){return"<tr><td>"+esc(o.l.h)+" · "+esc(o.l.c)+"</td><td>"+esc(o.d.n)+"</td><td>"+esc(o.l.r)+"</td><td>₹"+o.l.f+'</td><td class="btns" style="margin:0"><button class="btn mini" data-a="el" data-i="'+o.l.id+'">Edit</button><button class="btn mini" data-a="rl" data-i="'+o.l.id+'">Remove</button></td></tr>'}).join("")+"</table></div>"}
+if(AT==3){var g=findLoc(E.o)||ls[0];if(g&&!g.d){}E.o=g?g.l.id:null;if(!g)h+="<p>No hospitals yet.</p>";else{var L=g.l;h+="<h2>OPD schedule</h2><select class=\"in\" id=\"os\">"+ls.map(function(o){return'<option value="'+o.l.id+'"'+(o.l.id==E.o?" selected":"")+">"+esc(o.d.n)+" — "+esc(o.l.h)+", "+esc(o.l.c)+"</option>"}).join("")+'</select><p class="dim">Leave a session blank for closed. Session 1 = morning, session 2 = evening.</p><div class="tbl"><table class="sm"><tr><th>Day</th><th>Morning from–to</th><th>Evening from–to</th></tr>'+[1,2,3,4,5,6,0].map(function(i){var s=L.o[i]||[],v=function(a,b){return s[a]?hh(s[a][b]):""};return"<tr><td>"+DN[i]+'</td><td><input type="time" class="in" id="t'+i+'a" value="'+v(0,0)+'"> <input type="time" class="in" id="t'+i+'b" value="'+v(0,1)+'"></td><td><input type="time" class="in" id="t'+i+'c" value="'+v(1,0)+'"> <input type="time" class="in" id="t'+i+'d" value="'+v(1,1)+"\"></td></tr>"}).join("")+'</table></div><div class="err" id="ae"></div><button class="btn pri" data-a="so">Save OPD schedule</button><h2 style="margin-top:16px">Holidays &amp; leave days</h2><div class="row"><input class="in" type="date" id="lvd" style="max-width:200px"><button class="btn" data-a="al">Add leave day</button></div><div>'+L.lv.slice().sort().map(function(x){return'<span class="pill">'+esc(x)+' <button class="btn mini" data-a="dl" data-i="'+esc(x)+'" aria-label="Remove leave day">✕</button></span>'}).join("")+"</div>"}}
+if(AT==4)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="csv">Export CSV</button></div><div class="tbl"><table class="sm"><tr><th>ID</th><th>Patient</th><th>Doctor · Hospital, City</th><th>When</th><th>Status</th><th></th></tr>'+(DB.ap.map(function(a){return"<tr><td>"+esc(a.id)+"</td><td>"+esc(a.pn)+" ("+esc(a.pa)+")<br>"+esc(a.pp)+"</td><td>"+esc(a.dn)+" · "+esc(a.h)+", "+esc(a.c)+"</td><td>"+esc(a.dt)+" "+m2t(t2m(a.tm))+"</td><td>"+a.st+'</td><td class="btns" style="margin:0">'+(a.st=="Booked"?'<button class="btn mini" data-a="ac" data-i="'+a.id+'">Cancel</button>':"")+'<button class="btn mini" data-a="ad" data-i="'+a.id+'">Delete</button></td></tr>'}).join("")||'<tr><td colspan="6">No appointments.</td></tr>')+"</table></div>";
+if(AT==5)h+=(DB.rv.map(function(r){var d=doc(r.d);return'<div class="kv" style="margin:6px 0"><b>'+esc(d?d.n:"Removed doctor")+"</b> · "+r.st+"★ · "+esc(r.n)+" · "+(r.v?"Verified":"Unverified")+"<br>"+esc(r.tx)+'<div class="btns"><button class="btn mini" data-a="rv" data-i="'+r.id+'">'+(r.v?"Mark unverified":"Mark verified")+'</button><button class="btn mini" data-a="rr" data-i="'+r.id+'">Delete</button></div></div>'}).join("")||'<p class="dim">No reviews yet. Nothing is pre-filled.</p>');
+$("ab").innerHTML=h+"</div>"}
+function ae(m){$("ae").textContent=m}
+$("ab").addEventListener("change",function(e){if(ADM&&e.target.id=="os"){E.o=e.target.value;aRender()}});
+$("ab").addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b||!ADM)return;var a=b.dataset.a,i=b.dataset.i,v=function(x){return $(x).value.trim()};
+if(a=="out"){closeAdmin();$("ov").classList.add("on");showLogin();toast("Logged out.");return}
+if(a=="tab"){AT=+i;aRender()}
+if(a=="ed"){E.d=i;aRender()}if(a=="cd"){E.d=null;aRender()}
+if(a=="sd"){var x=v("dx");if(v("dn").length<3)return ae("Enter the doctor name.");if(v("ds").length<3)return ae("Enter the specialization.");if(x!==""&&!(+x>=0&&+x<=70))return ae("Experience must be 0–70.");
+var d=E.d&&doc(E.d);if(!d){d={id:"d"+Date.now(),L:[]};DB.docs.push(d)}d.n=v("dn");d.s=v("ds");d.t=v("dt");d.x=x===""?null:+x;E.d=null;save();aRender();renderAll();toast("Doctor saved.")}
+if(a=="rd")ask("Remove doctor?","This also removes their hospitals and reviews and cancels their booked appointments.","Remove",function(){DB.ap.forEach(function(p){if(p.d==i&&p.st=="Booked")p.st="Cancelled"});DB.rv=DB.rv.filter(function(r){return r.d!=i});DB.docs=DB.docs.filter(function(d){return d.id!=i});save();aRender();renderAll()});
+if(a=="el"){E.l=i;aRender()}if(a=="cl"){E.l=null;aRender()}
+if(a=="sl"){var fe=v("hf");if(v("hn").length<3)return ae("Enter the hospital name.");if(CT.indexOf($("hc").value)<0)return ae("City must be in Bihar.");if(fe===""||!(+fe>=0&&+fe<=100000))return ae("Enter a valid fee.");if(v("hp")&&!/^[0-9+\-\s]{8,15}$/.test(v("hp")))return ae("Enter a valid contact number.");
+var f=E.l&&findLoc(E.l),l=f?f.l:{id:"l"+Date.now(),o:[[],[],[],[],[],[],[]],lv:[]};if(f&&f.d.id!=v("hd"))f.d.L=f.d.L.filter(function(z){return z!=l});
+l.h=v("hn");l.c=$("hc").value;l.a=v("ha");l.r=v("hr");l.p=v("hp");l.f=+fe;l.sl=+$("hs").value;var dd=doc(v("hd"));if(!dd)return ae("Select a doctor.");if(dd.L.indexOf(l)<0)dd.L.push(l);
+DB.ap.forEach(function(p){if(p.l==l.id){p.h=l.h;p.c=l.c;p.dn=dd.n;p.d=dd.id}});E.l=null;save();aRender();renderAll();toast("Hospital saved.")}
+if(a=="rl")ask("Remove hospital?","Booked appointments at this location will be cancelled.","Remove",function(){DB.ap.forEach(function(p){if(p.l==i&&p.st=="Booked")p.st="Cancelled"});DB.docs.forEach(function(d){d.L=d.L.filter(function(l){return l.id!=i})});save();aRender();renderAll()});
+if(a=="so"){var f2=findLoc(E.o),o=[[],[],[],[],[],[],[]];for(var k=0;k<7;k++){var s=[];[["a","b"],["c","d"]].forEach(function(p){var x1=$("t"+k+p[0]).value,x2=$("t"+k+p[1]).value;if(x1||x2){if(!x1||!x2)s.bad="Fill both times for "+DN[k]+".";else if(t2m(x2)<=t2m(x1))s.bad=DN[k]+": end time must be after start.";else s.push([t2m(x1),t2m(x2)])}});if(s.bad)return ae(s.bad);if(s.length==2&&s[1][0]<s[0][1])return ae(DN[k]+": evening session must start after morning ends.");o[k]=s.slice()}
+f2.l.o=o;DB.ap.forEach(function(p){});save();renderAll();toast("OPD schedule saved.")}
+if(a=="al"){var x=v("lvd");if(!x)return ae("Pick a date.");var L2=findLoc(E.o).l;if(L2.lv.indexOf(x)<0)L2.lv.push(x);save();aRender();renderAll()}
+if(a=="dl"){var L3=findLoc(E.o).l;L3.lv=L3.lv.filter(function(z){return z!=i});save();aRender();renderAll()}
+if(a=="csv")csv();
+if(a=="ac"){apt(i).st="Cancelled";save();aRender();renderAll()}
+if(a=="ad")ask("Delete appointment record?","This removes the record permanently.","Delete",function(){DB.ap=DB.ap.filter(function(p){return p.id!=i});save();aRender();renderAll()});
+if(a=="rv"){DB.rv.forEach(function(r){if(r.id==i)r.v=!r.v});save();aRender();renderAll()}
+if(a=="rr"){DB.rv=DB.rv.filter(function(r){return r.id!=i});save();aRender();renderAll()}});
+function renderAll(){fillDocs();fillLocs();onLoc();renderDir();renderMine()}
+
+/* ---------- exit / back (cross button) ---------- */
+$("xb").onclick=function(){if($("mdl").classList.contains("on")){$("mdl").classList.remove("on");return}
+if($("ov").classList.contains("on")){closeAdmin();toast("Admin panel closed. Logged out.");return}
+ask("Exit NIROVA?","Close this app and go back to where you came from?","Exit",function(){try{window.close()}catch(e){}setTimeout(function(){try{if(history.length>1)history.back()}catch(e){}setTimeout(function(){$("bye").classList.add("on")},300)},250)})};
+$("re").onclick=function(){$("bye").classList.remove("on")};
+addEventListener("keydown",function(e){if(e.key=="Escape")$("xb").click()});
+renderAll();
+})();
+</script>
+<script>
+/* page navigation (added): hash-based pages, so browser Back/Forward work */
+(function(){
+var P=["home","profile","queue","health","records","meds","emergency","dir","book","qrs","contact","ai","sos","fam","rcv","blood","msafe","hosp","vault","report"],cur=null,busy=0,
+els=[].slice.call(document.querySelectorAll("[data-pg]")),nav=document.querySelector(".nav"),
+links=[].slice.call(nav.querySelectorAll('a[href^="#"]')).filter(function(a){return a.id!="adm"&&a.getAttribute("href")!="#"}),
+rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+try{history.scrollRestoration="manual"}catch(e){}
+function pageOf(h){h=(h||"").replace("#","");return P.indexOf(h)>-1?h:"home"}
+function mark(p){links.forEach(function(a){var on=a.getAttribute("href")=="#"+p;a.classList.toggle("act",on);
+if(on){a.setAttribute("aria-current","page");try{nav.scrollTo({left:a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2,behavior:rm?"auto":"smooth"})}catch(e){}}else a.removeAttribute("aria-current")})}
+function apply(p,anim){var n=0,d=Math.max(0,7.5-performance.now()/1000);
+els.forEach(function(e){var on=e.dataset.pg==p;e.classList.remove("pgout","pgin");e.classList.toggle("pgoff",!on);
+if(on){e.style.setProperty("--pi",n++);if(anim)e.classList.add("pgin")}});
+[].forEach.call(document.querySelectorAll(".tests .bar i"),function(i){i.style.animationDelay=d+"s"})}
+function go(p,push){p=pageOf(p);if(p==cur)return;if(push){try{history.pushState({pg:p},"","#"+p)}catch(e){try{location.hash=p}catch(e2){}}}
+var first=cur==null,old=els.filter(function(e){return e.dataset.pg==cur}),t=++busy;mark(p);cur=p;
+if(first||rm){apply(p,!first);scrollTo(0,0);return}
+old.forEach(function(e){e.classList.add("pgout")});
+setTimeout(function(){if(t!=busy)return;apply(p,true);scrollTo(0,0)},170)}
+nav.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||a.id=="adm")return;var h=a.getAttribute("href");
+if(!h||h.charAt(0)!="#"||h=="#")return;e.preventDefault();go(h.slice(1),true)});
+addEventListener("popstate",function(){go(location.hash,false)});addEventListener("hashchange",function(){go(location.hash,false)});
+window.nvGo=function(p){go(p,true)};
+go(location.hash,false);
+})();
+</script>
+<script>
+/* NIROVA 2.0 modules (added). Configure integration points here; never put secret keys in this file. */
+(function(){"use strict";
+var CFG=window.NIROVA_CONFIG=window.NIROVA_CONFIG||{aiEndpoint:"",notifyEndpoint:"",hospitalApi:"",medInfoApi:"",syncEndpoint:"",authApi:""};
+var BG=["A+","A-","B+","B-","AB+","AB-","O+","O-"],PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+function $(i){return document.getElementById("n_"+i)}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function T(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},3200)}
+function v(i){var e=$(i);return e?e.value.trim():""}
+function er(i,m){var e=$(i);if(e)e.textContent=m||""}
+function ph(p){p=p.replace(/[\s-]/g,"").replace(/^(\+91|91|0)(?=\d{10}$)/,"");return/^[6-9]\d{9}$/.test(p)?p:null}
+function pad(n){return("0"+n).slice(-2)}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dleft(d){return Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)}
+function opts(a,first){return(first?'<option value="">'+first+'</option>':"")+a.map(function(x){return"<option>"+x+"</option>"}).join("")}
+var uid=0;function nid(){return++uid}
+var S={prof:{name:"Divyanshu Singh",blood:"B+",allergies:"Penicillin (rash)",cond:"Acute gastritis; Vitamin D deficiency",contacts:[{id:nid(),n:"Emergency contact",r:"Primary",p:"6201035456"},{id:nid(),n:"Emergency contact",r:"Alternative",p:"8409693799"}]},sosText:"",
+fam:[{id:nid(),n:"Divyanshu Singh",rel:"Self",age:20,blood:"B+",hist:"Gastritis; Vitamin D deficiency",role:"owner",share:true,meds:[],appts:[]}],cur:0,
+meds:[],rx:[],logs:[],checks:{},fu:[],donors:[],reqs:[],reports:0,loc:null,rep:null,vd:null};
+var CHK=["Take medicines on time","Drink 8 glasses of water","Eat light, home-cooked meals","15–20 min morning sunlight","Rest and sleep 7–8 hours","Avoid spicy / fried food"];
+var A={},C={};
+function all(){rSos();rFam();rRcv();rBlood();rMed();rVault();dash()}
+
+/* ---------- 1. Report translator ---------- */
+var GL=[[/hemoglobin|haemoglobin|\bhb\b/i,"Protein in red blood cells that carries oxygen.","लाल रक्त कोशिकाओं का प्रोटीन जो ऑक्सीजन पहुँचाता है।"],
+[/wbc|white blood|leuco?cyte|tlc/i,"White cells that fight infection.","संक्रमण से लड़ने वाली श्वेत रक्त कोशिकाएँ।"],
+[/rbc|red blood/i,"Red cells that carry oxygen.","ऑक्सीजन ले जाने वाली लाल रक्त कोशिकाएँ।"],
+[/platelet/i,"Cells that help blood clot.","रक्त का थक्का बनाने में मदद करने वाली कोशिकाएँ।"],
+[/glucose|sugar|hba1c/i,"Blood sugar level.","रक्त में शर्करा (शुगर) का स्तर।"],
+[/cholesterol|ldl|hdl|triglycer/i,"Blood fats linked to heart health.","रक्त में वसा, जो हृदय के स्वास्थ्य से जुड़ी है।"],
+[/creatinine|urea|uric/i,"Waste markers that show kidney function.","किडनी की कार्यक्षमता बताने वाले अपशिष्ट मार्कर।"],
+[/bilirubin|sgpt|\balt\b|sgot|\bast\b|alkaline/i,"Liver health markers.","लिवर के स्वास्थ्य के मार्कर।"],
+[/tsh|thyroid|\bt3\b|\bt4\b/i,"Thyroid hormone tests.","थायरॉइड हार्मोन की जाँच।"],
+[/vitamin\s*d/i,"Vitamin for bones and immunity.","हड्डियों और रोग-प्रतिरोधक क्षमता के लिए विटामिन।"],
+[/b12/i,"Vitamin for nerves and blood cells.","नसों और रक्त कोशिकाओं के लिए विटामिन।"],
+[/esr/i,"Marker of inflammation in the body.","शरीर में सूजन का संकेतक।"],
+[/sodium|potassium/i,"Body salts (electrolytes).","शरीर के लवण (इलेक्ट्रोलाइट्स)।"],
+[/hematocrit|haematocrit|pcv/i,"Share of blood made up of red cells.","रक्त में लाल कोशिकाओं का अनुपात।"]];
+var ST={low:["Lower than the report's range","संदर्भ सीमा से कम","low"],high:["Higher than the report's range","संदर्भ सीमा से अधिक","high"],ok:["Within range","सामान्य सीमा के भीतर","ok"],na:["No range found in report","रिपोर्ट में सीमा नहीं मिली",""]};
+function analyse(t){var rows=[];t.replace(/(\d),(\d{3})/g,"$1$2").split(/\n+/).forEach(function(l){l=l.trim();var m=l.match(/^([A-Za-z][A-Za-z .()\/%]{1,35}?)\s*[:\-]?\s*(\d+(?:\.\d+)?)/);if(!m)return;
+var rest=l.slice(m[0].length),rg=rest.match(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)/),val=+m[2],s="na",lo=null,hi=null;
+if(rg){lo=+rg[1];hi=+rg[2];s=val<lo?"low":val>hi?"high":"ok"}else if(/\b(high|raised|elevated)\b/i.test(rest))s="high";else if(/\blow\b/i.test(rest))s="low";
+var g=null;GL.forEach(function(x){if(!g&&x[0].test(m[1]))g=x});
+rows.push({n:m[1].trim(),v:val,u:(rest.match(/^\s*([A-Za-z%\/µ.]+(?:\/[A-Za-z0-9]+)?)/)||[,""])[1],r:rg?lo+" – "+hi:"—",s:s,en:g?g[1]:"",hi:g?g[2]:""})});return rows}
+function repBody(r){var ab=r.filter(function(x){return x.s=="low"||x.s=="high"}),q=["What do these results mean for me?","Do I need any repeat or follow-up tests?","Could my diet, medicines or lifestyle affect these values?","When should I come back for review?"];
+ab.slice(0,4).forEach(function(x){q.push("Why might my "+x.n+" be "+(x.s=="low"?"lower":"higher")+" than the range, and does it need action?")});
+var sm=r.length?r.length+" values read; "+ab.length+" outside the printed range"+(ab.length?" ("+ab.map(function(x){return E(x.n)+" "+x.s}).join(", ")+")":"")+".":"No test values could be read.";
+var t='<table><tr><th>Test</th><th>Value</th><th>Report range</th><th>Status</th><th>Meaning (English / हिन्दी)</th></tr>'+r.map(function(x){var s=ST[x.s];return"<tr><td><b>"+E(x.n)+"</b></td><td>"+x.v+" "+E(x.u)+"</td><td>"+x.r+'</td><td><span class="tag '+s[2]+'">'+s[0]+" / "+s[1]+"</span></td><td>"+E(x.en)+"<br>"+E(x.hi)+"</td></tr>"}).join("")+"</table>";
+return{sm:sm,html:"<h3>Summary</h3><p>"+sm+"</p>"+t+"<h3>Questions to ask your doctor</h3><ul>"+q.map(function(x){return"<li>"+E(x)+"</li>"}).join("")+"</ul><p><b>Disclaimer:</b> Educational explanation only; not a diagnosis or prescription. Consult your doctor. / यह केवल जानकारी है, निदान या दवा की सलाह नहीं। कृपया अपने डॉक्टर से परामर्श करें।</p>"}}
+function lj(u){return new Promise(function(res,rej){var s=document.createElement("script");s.src=u;s.onload=res;s.onerror=function(){rej(new Error("Could not load OCR/PDF library (internet needed once)."))};document.head.appendChild(s)})}
+async function ocr(src){if(!window.Tesseract)await lj(TESS);return(await Tesseract.recognize(src,"eng")).data.text}
+async function readFile(f){if(!/\.(pdf|jpe?g|png)$/i.test(f.name))throw new Error("Please upload a PDF, JPG or PNG file.");if(f.size>10485760)throw new Error("File is larger than 10 MB.");
+if(!/\.pdf$/i.test(f.name))return ocr(f);
+if(!window.pdfjsLib){await lj(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW}
+var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,t="",p,last,line;
+for(p=1;p<=Math.min(pdf.numPages,10);p++){var c=await(await pdf.getPage(p)).getTextContent();last=null;line="";c.items.forEach(function(it){var y=Math.round(it.transform[5]);if(last!==null&&Math.abs(y-last)>3){t+=line+"\n";line=""}line+=it.str+" ";last=y});t+=line+"\n"}
+if(t.replace(/\s/g,"").length>40)return t;var o="";
+for(p=1;p<=Math.min(pdf.numPages,3);p++){var pg=await pdf.getPage(p),vp=pg.getViewport({scale:2}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;o+=await ocr(cv)+"\n"}return o}
+A.rDemo=function(){$("rtxt").value="Hemoglobin 12.8 g/dL 13.0-17.0\nWBC 11200 /cumm 4000-11000\nVitamin D 12 ng/mL 30-100\nPlatelet 250000 /cumm 150000-410000\nCreatinine 0.9 mg/dL 0.7-1.3"};
+A.rGo=async function(){er("rerr");var out=$("rout"),f=$("file").files[0],txt=v("rtxt");if(!f&&!txt){er("rerr","Choose a file or paste report text first.");return}
+out.innerHTML='<p class="dim">Reading report… this can take a minute for scanned files.</p>';
+try{if(f)txt=await readFile(f);var rows=analyse(txt);if(!rows.length){out.innerHTML="";er("rerr","No test values were found. Try clearer text, one test per line (name, value, range).");return}
+var b=repBody(rows);S.rep={html:b.html};S.reports++;out.innerHTML='<div class="tbl">'+b.html+'</div><div class="btns"><button class="btn pri" data-n="rDl">Download (HTML)</button><button class="btn" data-n="rPr">Print</button></div><div id="n_rai"></div>';dash();
+if(CFG.aiEndpoint){$("rai").innerHTML='<p class="dim">Requesting AI explanation from your configured server…</p>';try{var r=await fetch(CFG.aiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({text:txt.slice(0,20000)})});if(!r.ok)throw new Error("Server returned "+r.status);var j=await r.json();$("rai").innerHTML="<h3>AI explanation</h3><p>"+E(j.explanation||"")+"</p>"}catch(e2){$("rai").innerHTML='<div class="err">AI explanation failed: '+E(e2.message)+"</div>"}}}
+catch(e){out.innerHTML="";er("rerr",e.message||"Could not read the report.")}};
+function repDoc(){return'<!doctype html><meta charset="utf-8"><title>NIROVA report explanation</title><style>body{font-family:system-ui;max-width:860px;margin:20px auto;padding:0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px;text-align:left;font-size:13px}.tag{font-weight:700}</style><h2>NIROVA – Report explanation</h2>'+S.rep.html}
+A.rDl=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([repDoc()],{type:"text/html"}));a.download="nirova-report-explanation.html";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+A.rPr=function(){var w=window.open("","_blank");if(!w){T("Pop-up blocked — use Download instead.");return}w.document.write(repDoc());w.document.close();w.focus();w.print()};
+
+/* ---------- 2. SOS ---------- */
+function mapsUrl(){return S.loc?"https://www.google.com/maps?q="+S.loc.lat+","+S.loc.lng:""}
+function sosMsg(){var p=S.prof;return"NIROVA EMERGENCY ALERT\n"+(S.sosText?"Message: "+S.sosText+"\n":"")+"Patient: "+p.name+"\nBlood group: "+p.blood+"\nAllergies: "+(p.allergies||"none listed")+"\nConditions: "+(p.cond||"none listed")+"\n"+(S.loc?"Location: "+mapsUrl():"Location not shared.")}
+function sosScreen(step){var o=$("sosov"),p=S.prof,h='<div class="glass" style="max-width:460px;margin:6vh auto 0"><h2 style="color:var(--bad)">Emergency SOS</h2>';
+if(step==0)h+='<p>Activate SOS? This opens emergency actions. <b>Nothing is sent automatically.</b></p><div class="btns"><button class="btn pri" style="background:var(--bad)" data-n="sosYes">Yes, open emergency actions</button><button class="btn" data-n="sosClose">Cancel</button></div>';
+else{h+='<a class="btn pri n-a" style="background:var(--bad)" href="tel:112">Call 112 (emergency)</a><a class="btn n-a" href="tel:108">Call 108 (ambulance)</a>';
+h+='<div class="kv" style="margin:8px 0"><small>Patient</small><b>'+E(p.name)+" · "+E(p.blood)+"</b><br><small>Allergies: "+E(p.allergies||"—")+"<br>Conditions: "+E(p.cond||"—")+"</small></div>";
+h+='<label class="l" for="n_sm">Your emergency message</label><textarea class="in" id="n_sm" rows="3" maxlength="300" placeholder="Describe what is happening">'+E(S.sosText||"")+'</textarea><div class="err" id="n_sderr" role="alert"></div><button class="btn pri" style="background:var(--bad);width:100%;margin:8px 0" data-n="sosSend">Send emergency message to both numbers</button><div id="n_sres"></div>';
+h+=S.loc?'<p class="dim">Location shared with this screen: <a href="'+mapsUrl()+'" target="_blank" rel="noopener noreferrer">open map</a> (±'+Math.round(S.loc.acc)+" m)</p>":'<button class="btn" data-n="sosLoc">Share my location (asks permission)</button><span class="err" id="n_locerr"></span>';
+h+="<h2 style='margin-top:12px'>Emergency contacts</h2>";
+h+=p.contacts.length?p.contacts.map(function(c){var m=encodeURIComponent(sosMsg());return'<div class="n-row"><span>'+E(c.n)+" ("+E(c.r)+")"+(c.p?"":" – no number")+'</span><span>'+(c.p?'<a class="tag ok" href="tel:+91'+c.p+'">Call</a> <a class="tag ok" href="sms:+91'+c.p+"?body="+m+'">SMS draft</a> <a class="tag ok" target="_blank" rel="noopener noreferrer" href="https://wa.me/91'+c.p+"?text="+m+'">WhatsApp</a>':"")+"</span></div>"}).join(""):'<p class="dim">No contacts yet — add them on the SOS page.</p>';
+if(CFG.notifyEndpoint)h+='<div class="btns"><button class="btn pri" data-n="sosNotify">Send alert via NIROVA service</button></div><div id="n_nst" class="dim"></div>';else h+='<p class="dim">Automatic alerts are not configured. SMS/WhatsApp buttons open a draft that you send yourself.</p>';
+h+='<a class="btn n-a" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/hospitals'+(S.loc?"/@"+S.loc.lat+","+S.loc.lng+",14z":"+near+me")+'">Find nearby hospitals (map)</a><div class="btns"><button class="btn" data-n="sosClose">Close</button></div>'}
+o.innerHTML=h+"</div>";o.classList.add("on")}
+A.sosOpen=function(){sosScreen(0)};A.sosYes=function(){sosScreen(1)};A.sosClose=function(){$("sosov").classList.remove("on")};
+A.sosSend=async function(){var t=$("sm"),txt=t?t.value.trim():"";er("sderr");if(!txt){er("sderr","Write your emergency message first.");return}S.sosText=txt;
+var cs=S.prof.contacts.filter(function(c){return c.p});if(!cs.length){er("sderr","No emergency contact numbers saved.");return}
+var m=encodeURIComponent(sosMsg()),blocked=0;
+cs.forEach(function(c){var w=window.open("https://wa.me/91"+c.p+"?text="+m,"_blank");if(w){try{w.opener=null}catch(e){}}else blocked++});
+var h='<div class="n-demo"><b>WhatsApp chats opened with your message ready.</b> Tap <b>Send</b> in each chat, then tap the phone icon in the chat to start the WhatsApp call. Browsers and WhatsApp do not allow a web page to send messages or place WhatsApp calls by itself.'+(blocked?" <b>"+blocked+" chat(s) were blocked by your browser</b> — use the buttons below.":"")+"</div>";
+h+=cs.map(function(c){return'<div class="n-row"><span>'+E(c.r)+" · +91 "+c.p+'</span><span><a class="tag ok" target="_blank" rel="noopener noreferrer" href="https://wa.me/91'+c.p+"?text="+m+'">WhatsApp message</a> <a class="tag ok" href="tel:+91'+c.p+'">Phone call</a></span></div>'}).join("");
+var r=$("sres");r.innerHTML=h;
+if(CFG.notifyEndpoint){try{var x=await fetch(CFG.notifyEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({message:sosMsg(),contacts:cs.map(function(c){return{name:c.n,phone:c.p}})})});if(!x.ok)throw new Error("Server returned "+x.status);r.innerHTML+='<p class="dim">Alert also accepted by the notification service.</p>'}catch(e){r.innerHTML+='<div class="err">Notification service failed: '+E(e.message)+"</div>"}}};
+A.sosLoc=function(){var tt=$("sm");if(tt)S.sosText=tt.value;if(!navigator.geolocation){var e=$("locerr");if(e)e.textContent=" Location is not supported on this device.";return}
+navigator.geolocation.getCurrentPosition(function(p){S.loc={lat:p.coords.latitude.toFixed(5),lng:p.coords.longitude.toFixed(5),acc:p.coords.accuracy};sosScreen(1)},function(x){var e=$("locerr");if(e)e.textContent=" Location not shared ("+(x.code==1?"permission denied":"unavailable")+").  "},{enableHighAccuracy:true,timeout:15000})};
+A.sosNotify=async function(){var s=$("nst");s.textContent="Sending…";try{var r=await fetch(CFG.notifyEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({message:sosMsg(),contacts:S.prof.contacts.filter(function(c){return c.p}).map(function(c){return{name:c.n,phone:c.p}})})});if(!r.ok)throw new Error("Server returned "+r.status);s.textContent="Alert accepted by the notification service."}catch(e){s.textContent="Alert NOT sent: "+e.message+". Use Call 112 or the contact buttons."}};
+A.profSave=function(){var n=v("pn");if(!n){T("Enter a name.");return}S.prof.name=n;S.prof.blood=v("pb");S.prof.allergies=v("pa");S.prof.cond=v("pc");S.fam[0].n=n;S.fam[0].blood=S.prof.blood;T("Profile saved for this session");all()};
+A.cAdd=function(){var n=v("cn"),p=ph(v("cp"));er("cerr");if(!n){er("cerr","Enter the contact's name.");return}if(!p){er("cerr","Enter a valid 10-digit Indian mobile number.");return}if(S.prof.contacts.length>=5){er("cerr","Maximum 5 contacts.");return}
+S.prof.contacts.push({id:nid(),n:n,r:v("cr")||"Contact",p:p});["cn","cr","cp"].forEach(function(i){$(i).value=""});all()};
+A.cDel=function(b){S.prof.contacts=S.prof.contacts.filter(function(c){return c.id!=b.dataset.i});all()};
+function rSos(){var l=$("cl");l.innerHTML=S.prof.contacts.length?S.prof.contacts.map(function(c){return'<div class="n-row"><span>'+E(c.n)+" ("+E(c.r)+") · "+(c.p?"+91 "+c.p:"no number")+'</span><button class="btn mini" data-n="cDel" data-i="'+c.id+'">Remove</button></div>'}).join(""):'<p class="dim">No contacts yet.</p>'}
+
+/* ---------- 3. Family ---------- */
+function rFam(){var m=S.fam[S.cur],l=S.fam.map(function(x,i){return'<button class="btn'+(i==S.cur?" on":"")+'" data-n="fSel" data-i="'+i+'">'+E(x.n.split(" ")[0])+(x.revoked?" (revoked)":"")+"</button>"}).join("");
+$("fl").innerHTML='<div class="btns" style="margin:0 0 10px">'+l+"</div>";var h="";
+if(m.revoked)h='<p class="dim">Access to '+E(m.n)+"'s information was revoked. Their records are hidden.</p>"+(m.role!="owner"?'<div class="btns"><button class="btn" data-n="fRegrant">Restore access</button><button class="btn" data-n="fRemove">Remove member</button></div>':"");
+else{h='<div class="grid"><div class="kv"><small>Relation / age</small><b>'+E(m.rel)+" · "+m.age+'</b></div><div class="kv"><small>Blood group</small><b>'+E(m.blood)+'</b></div><div class="kv" style="grid-column:1/-1"><small>Medical history</small><b>'+E(m.hist||"—")+"</b></div></div>";
+if(m.role!="owner")h+='<div class="fg"><div><label class="l" for="n_fro">Role</label><select class="in" id="n_fro" data-c="fRole"><option value="viewer"'+(m.role=="viewer"?" selected":"")+'>Viewer</option><option value="caregiver"'+(m.role=="caregiver"?" selected":"")+">Caregiver</option></select></div></div>";
+h+='<label class="chk2"><input type="checkbox" data-c="fShare"'+(m.share?" checked":"")+"> Share this profile's health records with the family circle</label>";
+h+="<h2 style='margin-top:12px'>Medicine reminders</h2>"+(m.meds.length?m.meds.map(function(x,i){return'<div class="n-row"><span class="'+(x.done?"dim":"")+'">'+E(x.n)+(x.t?" · "+E(x.t):"")+'</span><span><button class="btn mini" data-n="fMed" data-i="'+i+'"'+(m.role=="viewer"?" disabled":"")+">"+(x.done?"Undo":"Mark taken")+"</button></span></div>"}).join(""):'<p class="dim">No medicines added.</p>');
+h+='<div class="fg"><div><label class="l" for="n_fmn">Medicine</label><input class="in" id="n_fmn" maxlength="60"></div><div><label class="l" for="n_fmt">Time</label><input class="in" id="n_fmt" type="time"></div></div><div class="btns"><button class="btn" data-n="fMedAdd">Add medicine</button></div>';
+h+="<h2 style='margin-top:12px'>Appointments</h2>"+(m.appts.length?m.appts.map(function(x){return'<div class="n-row"><span>'+E(x.d)+" · "+E(x.t)+"</span></div>"}).join(""):'<p class="dim">No appointments added. '+(S.cur==0?'Use the <a href="#book" data-go="book">Book</a> page for your own.':"")+"</p>");
+h+='<div class="fg"><div><label class="l" for="n_fad">Date</label><input class="in" id="n_fad" type="date"></div><div><label class="l" for="n_fat">Details</label><input class="in" id="n_fat" maxlength="80"></div></div><div class="btns"><button class="btn" data-n="fApt">Add appointment</button>'+(m.role!="owner"?'<button class="btn" style="color:var(--bad)" data-n="fRevoke">Revoke access</button>':"")+"</div>"}
+$("fp").innerHTML='<div class="dc">'+h+"</div>"}
+A.fSel=function(b){S.cur=+b.dataset.i;rFam()};
+A.fAdd=function(){var n=v("fn"),a=+v("fa");er("ferr");if(!n){er("ferr","Enter the member's name.");return}if(!(a>=0&&a<=120)||v("fa")===""){er("ferr","Enter a valid age (0–120).");return}
+S.fam.push({id:nid(),n:n,rel:v("fr")||"Family",age:a,blood:v("fb"),hist:v("fh"),role:v("fo"),share:false,meds:[],appts:[]});S.cur=S.fam.length-1;["fn","fr","fa","fh"].forEach(function(i){$(i).value=""});all()};
+A.fMedAdd=function(){var n=v("fmn");if(!n){T("Enter a medicine name.");return}S.fam[S.cur].meds.push({n:n,t:v("fmt"),done:false});all()};
+A.fMed=function(b){var x=S.fam[S.cur].meds[+b.dataset.i];x.done=!x.done;all()};
+A.fApt=function(){var d=v("fad"),t=v("fat");if(!d||!t){T("Enter a date and details.");return}S.fam[S.cur].appts.push({d:d,t:t});all()};
+A.fRevoke=function(){S.fam[S.cur].revoked=true;S.fam[S.cur].share=false;T("Access revoked");all()};
+A.fRegrant=function(){S.fam[S.cur].revoked=false;all()};
+A.fRemove=function(){S.fam.splice(S.cur,1);S.cur=0;all()};
+C.fRole=function(e){S.fam[S.cur].role=e.value;all()};C.fShare=function(e){S.fam[S.cur].share=e.checked;T(e.checked?"Sharing on for this member":"Sharing off");all()};
+
+/* ---------- 4. Recovery ---------- */
+function chk(d){return S.checks[d]||(S.checks[d]={})}
+function pct(d){var c=chk(d);return Math.round(CHK.filter(function(x,i){return c[i]}).length/CHK.length*100)}
+function bars(a,max){if(!a.length)return'<p class="dim">No entries yet.</p>';var w=Math.max(260,a.length*40),s='<div class="tbl"><svg viewBox="0 0 '+w+' 104" style="min-width:'+w+'px;width:100%" role="img" aria-label="Chart">';a.forEach(function(x,i){var h=Math.round(Math.min(x.v,max)/max*66);s+='<rect x="'+(i*40+8)+'" y="'+(78-h)+'" width="24" height="'+h+'" rx="6" fill="var(--acc)" opacity=".85"/><text x="'+(i*40+20)+'" y="'+(74-h)+'" font-size="9" text-anchor="middle" fill="currentColor">'+x.v+'</text><text x="'+(i*40+20)+'" y="94" font-size="8" text-anchor="middle" fill="currentColor">'+E(x.l)+"</text>"});return s+"</svg></div>"}
+function rRcv(){var t=today(),p=pct(t);$("rcl").innerHTML=CHK.map(function(x,i){return'<label class="chk2"><input type="checkbox" data-c="rChk" data-i="'+i+'"'+(chk(t)[i]?" checked":"")+"> "+E(x)+"</label>"}).join("");$("rp").textContent=p+"%";$("rb").style.width=p+"%";
+var L=S.logs.slice().sort(function(a,b){return a.d<b.d?-1:1}),lb=function(d){return d.slice(5)};
+$("c1").innerHTML=bars(L.map(function(x){return{l:lb(x.d),v:x.p}}),10);$("c2").innerHTML=bars(L.map(function(x){return{l:lb(x.d),v:pct(x.d)}}),100);
+$("tl").innerHTML=L.length?L.slice().reverse().map(function(x){return"<div><b>"+E(x.d)+"</b><br>Pain "+x.p+"/10"+(x.t?" · "+x.t+" °F":"")+(x.n?"<br><small>"+E(x.n)+"</small>":"")+"</div>"}).join(""):'<p class="dim">No journal entries yet.</p>';
+$("fu").innerHTML=S.fu.length?S.fu.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(x){return'<div class="n-row"><span>'+E(x.d)+" · "+E(x.n)+"</span><span class=\"tag "+(dleft(x.d)<0?"":"ok")+'">'+(dleft(x.d)<0?"Past":dleft(x.d)==0?"Today":"in "+dleft(x.d)+" d")+"</span></div>"}).join(""):'<p class="dim">No follow-ups scheduled.</p>'}
+C.rChk=function(e){chk(today())[e.dataset.i]=e.checked;all()};
+A.lAdd=function(){var d=v("ld")||today(),p=v("lp"),t=v("lt");er("lerr");if(p===""||isNaN(p)||p<0||p>10){er("lerr","Pain must be a number from 0 to 10.");return}if(t!==""&&(t<90||t>110)){er("lerr","Temperature must be between 90 and 110 °F.");return}
+S.logs=S.logs.filter(function(x){return x.d!=d});S.logs.push({d:d,p:+p,t:t,n:v("ln")});["lp","lt","ln"].forEach(function(i){$(i).value=""});T("Entry saved");all()};
+A.uAdd=function(){er("uerr");if(!v("ud")||!v("un")){er("uerr","Enter a date and purpose.");return}S.fu.push({d:v("ud"),n:v("un")});$("ud").value=$("un").value="";all()};
+
+/* ---------- 5. BloodConnect ---------- */
+A.dAdd=function(){var p=ph(v("dp"));er("derr");if(!v("dn")||!v("db")||!v("dc")){er("derr","Name, blood group and city are required.");return}if(!p){er("derr","Enter a valid 10-digit mobile number.");return}if(!$("dk").checked){er("derr","Consent is required to register.");return}
+S.donors.push({id:nid(),n:v("dn"),b:v("db"),c:v("dc"),p:p,s:v("ds")});["dn","dc","dp"].forEach(function(i){$(i).value=""});$("dk").checked=false;T("Donor registered (this session only)");rBlood()};
+A.bDemo=function(){if(S.donors.some(function(d){return d.demo}))return;[["Asha Kumari","O+","Patna"],["Rohit Raj","B+","Patna"],["Neha Singh","A+","Gaya"],["Imran Ali","B+","Patna"]].forEach(function(x,i){S.donors.push({id:nid(),n:x[0],b:x[1],c:x[2],p:"",s:i==3?"Unavailable":"Available",demo:true})});rBlood()};
+A.bSearch=function(){rBlood(true)};
+function mask(n){return n.split(" ").map(function(w){return w[0]+"."}).join(" ")}
+function rBlood(search){var g=v("sb"),c=v("sc").toLowerCase(),r=$("bres");if(search||g||c){var L=S.donors.filter(function(d){return(!g||d.b==g)&&(!c||d.c.toLowerCase().indexOf(c)>-1)});
+r.innerHTML=L.length?L.map(function(d){return'<div class="n-row"><span><b>'+E(mask(d.n))+"</b> · "+E(d.b)+" · "+E(d.c)+(d.demo?" <i>(demo)</i>":"")+'</span><span><span class="tag '+(d.s=="Available"?"ok":"high")+'">'+E(d.s)+'</span> <button class="btn mini" data-n="bAsk" data-i="'+d.id+'"'+(d.s=="Available"?"":" disabled")+">Request contact</button></span></div>"}).join(""):'<p class="dim">No donors match. Register donors or load demo donors.</p>'}
+var q=$("ql");q.innerHTML=S.reqs.length?S.reqs.map(function(x){return'<div class="n-row"><span><b>'+E(x.pt)+"</b> · "+E(x.b)+" · "+x.u+" unit(s) · "+E(x.h)+(x.don?" · to donor "+E(mask(x.don)):"")+'</span><span><select class="in" style="width:auto" data-c="qSt" data-i="'+x.id+'" aria-label="Status">'+["Awaiting donor consent","Donor accepted","Fulfilled","Cancelled"].map(function(s){return"<option"+(s==x.s?" selected":"")+">"+s+"</option>"}).join("")+"</select></span></div>"}).join("")+'<p class="dim">Delivery to donors needs a notification backend; status is updated by you.</p>':'<p class="dim">No requests yet.</p>';dash()}
+A.bAsk=function(b){var d=S.donors.filter(function(x){return x.id==b.dataset.i})[0];S.reqs.push({id:nid(),pt:"Contact request",b:d.b,u:1,h:"—",don:d.n,s:"Awaiting donor consent"});T("Consent request recorded. The donor's number stays private.");rBlood()};
+A.qAdd=function(){var p=ph(v("qp")),u=+v("qu");er("qerr");if(!v("qn")||!v("qb")||!v("qh")){er("qerr","Patient name, blood group and hospital are required.");return}if(!(u>=1&&u<=10)){er("qerr","Units must be 1–10.");return}if(!p){er("qerr","Enter a valid 10-digit mobile number.");return}
+S.reqs.push({id:nid(),pt:v("qn"),b:v("qb"),u:u,h:v("qh"),s:"Awaiting donor consent"});["qn","qh","qp"].forEach(function(i){$(i).value=""});T("Request saved. Matching donors must be contacted through a configured service.");rBlood()};
+C.qSt=function(e){S.reqs.forEach(function(x){if(x.id==e.dataset.i)x.s=e.value});dash()};
+
+/* ---------- 6. Medicines ---------- */
+function rMed(){var c=$("mc");c.innerHTML=S.meds.length?S.meds.map(function(m,i){var d=dleft(m.e),ex=d<0?'<span class="tag low">Expired</span>':d<=30?'<span class="tag high">Expires in '+d+" d</span>":'<span class="tag ok">'+d+" days left</span>",lo=m.q<=m.lo?' <span class="tag high">Low stock</span>':"";
+return'<div class="med"><div><b>'+E(m.n)+"</b><br><small>Qty "+m.q+" · expiry "+E(m.e)+(m.t?" · reminder "+E(m.t):"")+" · taken "+m.tk+", missed "+m.ms+'</small><br>'+ex+lo+'</div><div class="btns" style="margin:0"><button class="btn mini" data-n="mTake" data-i="'+i+'">Taken</button><button class="btn mini" data-n="mMiss" data-i="'+i+'">Missed</button><button class="btn mini" data-n="mDel" data-i="'+i+'">Remove</button></div></div>'}).join(""):'<p class="dim">Your cabinet is empty. Add a medicine below.</p>';
+$("ph").innerHTML=S.rx.length?S.rx.map(function(x){return'<div class="n-row"><span>'+E(x.d)+" · "+E(x.k)+" · "+E(x.m)+"</span></div>"}).join(""):'<p class="dim">No prescriptions recorded.</p>';dash()}
+A.mAdd=function(){var q=v("mq"),lo=v("ml");er("merr");if(!v("mn")){er("merr","Enter the medicine name.");return}if(q===""||q<0||q>999){er("merr","Quantity must be 0–999.");return}if(lo===""||lo<0){er("merr","Enter a valid low-stock level.");return}if(!v("me")){er("merr","Enter the expiry date.");return}
+S.meds.push({n:v("mn"),q:+q,lo:+lo,e:v("me"),t:v("mt"),tk:0,ms:0});["mn","mq","me","mt"].forEach(function(i){$(i).value=""});rMed()};
+A.mTake=function(b){var m=S.meds[+b.dataset.i];if(m.q<=0){T("Out of stock — cannot mark as taken.");return}m.q--;m.tk++;rMed()};
+A.mMiss=function(b){S.meds[+b.dataset.i].ms++;rMed()};A.mDel=function(b){S.meds.splice(+b.dataset.i,1);rMed()};
+A.hAdd=function(){er("herr");if(!v("hd")||!v("hk")||!v("hm")){er("herr","Fill date, doctor and medicines.");return}S.rx.push({d:v("hd"),k:v("hk"),m:v("hm")});["hk","hm"].forEach(function(i){$(i).value=""});rMed()};
+A.mInfo=async function(){var o=$("mo"),n=v("mi");if(!n){o.textContent="Enter a medicine name.";return}if(!CFG.medInfoApi){o.textContent="No medicine information source is configured (set NIROVA_CONFIG.medInfoApi to a trusted drug database service).";return}
+o.textContent="Looking up…";try{var r=await fetch(CFG.medInfoApi+(CFG.medInfoApi.indexOf("?")>-1?"&":"?")+"name="+encodeURIComponent(n),{credentials:"include"});if(!r.ok)throw new Error("Server returned "+r.status);var j=await r.json();o.innerHTML="<b>"+E(j.name||n)+"</b><br>"+E(j.info||"No information returned.")+"<br><i>Ask your doctor or pharmacist before changing any dose or medicine.</i>"}catch(e){o.textContent="Lookup failed: "+e.message}};
+A.mNotif=function(){if(!("Notification"in window)){T("Notifications are not supported in this browser.");return}Notification.requestPermission().then(function(p){T(p=="granted"?"Notifications enabled":"Notifications not allowed")})};
+setInterval(function(){var d=new Date(),hm=pad(d.getHours())+":"+pad(d.getMinutes());S.meds.forEach(function(m){if(m.t==hm&&m.f!=today()+hm){m.f=today()+hm;T("Time to take "+m.n);try{if(window.Notification&&Notification.permission=="granted")new Notification("NIROVA reminder",{body:"Time to take "+m.n})}catch(e){}}})},20000);
+
+/* ---------- 7. Hospitals ---------- */
+var HD=[{n:"City General Hospital",c:"Patna",occ:78,tok:"A-22",wait:24,doc:[["Dr. Anugrah Ashish","Gastroenterology","10:00–13:00"]],hr:[40,72,85,78,55,48,60,66]},
+{n:"Demo Hospital B",c:"Patna",occ:52,tok:"C-09",wait:12,doc:[["Dr. Demo Sharma","General Medicine","09:00–14:00"]],hr:[35,50,62,55,40,38,44,50]},
+{n:"Demo Hospital C",c:"Gaya",occ:31,tok:"B-04",wait:6,doc:[["Dr. Demo Verma","Paediatrics","09:00–13:00"]],hr:[20,30,38,34,26,22,28,30]}],HOS=null,HLIVE=false,HU="";
+function crowd(o){return o<40?["Low","ok"]:o<70?["Moderate","high"]:["Busy","low"]}
+function rHosp(){var D=HOS||HD,b=$("hb"),l=$("hl");b.innerHTML=HLIVE?'<div class="n-demo" style="border-style:solid">Live data from your configured hospital API.</div>':'<div class="n-demo"><b>DEMO DATA</b> — these hospitals, token numbers and crowd levels are simulated samples, not real-time hospital information. Connect <code>NIROVA_CONFIG.hospitalApi</code> for live data.</div>';
+$("hu").textContent=HU;var S2=D.slice().sort(function(a,b){return a.occ-b.occ});
+l.innerHTML='<h2>Compare hospitals</h2>'+S2.map(function(h){var k=crowd(h.occ);return'<div class="dc"><div class="row" style="justify-content:space-between"><b>'+E(h.n)+", "+E(h.c)+'</b><span class="tag '+k[1]+'">'+k[0]+" · "+h.occ+'%</span></div><div class="bar"><i style="animation:none;width:'+h.occ+'%"></i></div><small class="dim">Now serving '+E(h.tok)+" · est. wait "+h.wait+" min</small>"+(h.doc||[]).map(function(d){return'<div class="n-row"><span>'+E(d[0])+" · "+E(d[1])+"</span><span>OPD "+E(d[2])+"</span></div>"}).join("")+"</div>"}).join("")+
+"<h2>Less crowded time slots</h2>"+S2.map(function(h){var m=Math.min.apply(null,h.hr),i=h.hr.indexOf(m);return'<div class="dc"><b>'+E(h.n)+'</b> – quietest around <b>'+(9+i)+":00</b> ("+m+'% busy)'+bars(h.hr.map(function(x,j){return{l:(9+j)+"h",v:x}}),100)+"</div>"}).join("");dash()}
+A.hLoad=async function(){var l=$("hl");if(!CFG.hospitalApi){HOS=null;HLIVE=false;HU="Demo data · no live source";rHosp();return}
+l.innerHTML='<p class="dim">Loading live OPD data…</p>';try{var r=await fetch(CFG.hospitalApi,{credentials:"include"});if(!r.ok)throw new Error("Server returned "+r.status);var j=await r.json();if(!Array.isArray(j)||!j.length)throw new Error("No hospital data returned");HOS=j;HLIVE=true;HU="Updated "+new Date().toLocaleTimeString()}catch(e){HOS=null;HLIVE=false;l.innerHTML='<div class="err">Could not load live data: '+E(e.message)+". Showing demo data.</div>";HU="Live load failed";setTimeout(rHosp,2500);return}rHosp()};
+
+/* ---------- 8. Vault ---------- */
+var VK="nirova.vault.v1",SK="nirova.sync.v1";
+function ls(k,x){try{if(x===undefined)return localStorage.getItem(k);if(x===null)localStorage.removeItem(k);else localStorage.setItem(k,x);return true}catch(e){return false}}
+function b64(a){var s="";new Uint8Array(a).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s)}
+function ub(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function dk(pw,salt){var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(o,pw){var s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dk(pw,s),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(o)));return{s:b64(s),i:b64(iv),d:b64(ct),at:new Date().toISOString()}}
+async function unseal(r,pw){var k=await dk(pw,ub(r.s));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(r.i)},k,ub(r.d))))}
+function pw(){var p=$("vp").value;er("verr");if(!(window.crypto&&crypto.subtle)){er("verr","Encryption is not available here (needs a secure context: https or localhost).");return null}if(p.length<8){er("verr","Passphrase must be at least 8 characters.");return null}return p}
+function rec(){var r=ls(VK);try{return r?JSON.parse(r):null}catch(e){return null}}
+function rVault(){var r=rec(),sy=ls(SK),on=navigator.onLine;$("vs").textContent=on?"Online":"Offline";$("vs").className="tag "+(on?"ok":"high");
+$("vt").textContent=(r?"Last saved "+new Date(r.at).toLocaleString():"Nothing saved on this device")+" · "+(sy?"Last sync "+new Date(sy).toLocaleString():"Never synced");
+var v2=S.vd;$("vv").innerHTML=v2?'<div class="dc"><b>Offline emergency screen</b> <span class="dim">(decrypted on this device)</span><div class="grid" style="margin-top:8px"><div class="kv"><small>Patient</small><b>'+E(v2.prof.name)+'</b></div><div class="kv"><small>Blood group</small><b>'+E(v2.prof.blood)+'</b></div><div class="kv"><small>Allergies</small><b>'+E(v2.prof.allergies||"—")+'</b></div><div class="kv"><small>Conditions</small><b>'+E(v2.prof.cond||"—")+"</b></div></div>"+v2.prof.contacts.map(function(c){return'<div class="n-row"><span>'+E(c.n)+" ("+E(c.r)+")</span>"+(c.p?'<a class="tag ok" href="tel:+91'+c.p+'">Call</a>':"")+"</div>"}).join("")+"<p><b>Medicines:</b> "+(v2.meds.length?v2.meds.map(function(m){return E(m.n)+" ("+m.q+")"}).join(", "):"none")+'</p><p><b>Prescriptions:</b> '+(v2.rx.length?v2.rx.map(function(x){return E(x.d)+" – "+E(x.m)}).join("; "):"none")+"</p></div>":"";dash()}
+A.vSave=async function(){var p=pw();if(!p)return;try{var o={prof:S.prof,fam:S.fam,meds:S.meds,rx:S.rx,logs:S.logs,checks:S.checks,fu:S.fu},r=await seal(o,p);if(!ls(VK,JSON.stringify(r)))throw new Error("Browser storage is blocked.");T("Encrypted vault saved on this device");rVault()}catch(e){er("verr","Save failed: "+e.message)}};
+A.vOpen=async function(){var p=pw();if(!p)return;var r=rec();if(!r){er("verr","No vault saved on this device yet.");return}try{S.vd=await unseal(r,p);rVault()}catch(e){S.vd=null;er("verr","Could not unlock: wrong passphrase or damaged data.")}};
+A.vRestore=function(){if(!S.vd){er("verr","Unlock the vault first.");return}["prof","fam","meds","rx","logs","checks","fu"].forEach(function(k){if(S.vd[k]!==undefined)S[k]=S.vd[k]});S.cur=0;T("Vault restored into the app");all()};
+A.vSync=async function(){er("verr");if(!CFG.syncEndpoint){er("verr","Sync is not configured. Your data stays on this device only (set NIROVA_CONFIG.syncEndpoint for server sync).");return}var r=rec();if(!r){er("verr","Save the vault first.");return}if(!navigator.onLine){er("verr","You are offline. Try again when internet returns.");return}
+try{var x=await fetch(CFG.syncEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify(r)});if(!x.ok)throw new Error("Server returned "+x.status);ls(SK,new Date().toISOString());T("Encrypted vault synced");rVault()}catch(e){er("verr","Sync failed: "+e.message)}};
+A.vDel=function(){if(!confirm("Remove the encrypted vault from this device?"))return;ls(VK,null);ls(SK,null);S.vd=null;T("Local vault removed");rVault()};
+addEventListener("online",rVault);addEventListener("offline",rVault);
+
+/* ---------- dashboard ---------- */
+function card(t,b,s,btn){return'<div class="n-card"><small>'+t+"</small><b>"+b+"</b><small>"+s+"</small>"+(btn||"")+"</div>"}
+function go(p,l){return'<button class="btn" data-go="'+p+'">'+l+"</button>"}
+function dash(){var d=$("dash");if(!d)return;var ma=document.getElementById("ma"),ap=(ma&&ma.textContent.match(/Booked/g)||[]).length,q=function(i){var e=document.getElementById(i);return e?e.textContent:"–"},
+exp=S.meds.filter(function(m){return dleft(m.e)<=30}).length,low=S.meds.filter(function(m){return m.q<=m.lo}).length,open=S.reqs.filter(function(x){return x.s!="Fulfilled"&&x.s!="Cancelled"}).length,r=rec(),hb=(HOS||HD)[0];
+d.innerHTML=card("Health","Gastritis","Under treatment · Vit D low",go("health","Overview"))+card("Appointments",ap,"booked on this device",go("book","Book"))+
+card("Medicines",S.meds.length,exp+" expiring ≤30 d · "+low+" low stock",go("msafe","Cabinet"))+
+card("Emergency SOS","SOS","One-tap emergency screen",'<button class="btn pri" style="background:var(--bad)" data-n="sosOpen">Open SOS</button>')+
+card("Recent reports",S.reports,"explained this session",go("ai","Translate"))+
+card("Recovery",pct(today())+"%","today's checklist",go("rcv","Track"))+
+card("Family circle",S.fam.length,"profile(s)",go("fam","Open"))+
+card("Queue <i>(demo)</i>",q("qt"),"patients ahead: "+q("qa"),go("queue","Queue"))+
+card("Hospital crowd"+(HLIVE?"":" <i>(demo)</i>"),hb.occ+"%",E(hb.n),go("hosp","Compare"))+
+card("Blood requests",open,"open request(s)",go("blood","BloodConnect"))+
+card("Offline vault",r?"Saved":"Not saved",r?new Date(r.at).toLocaleString():"Encrypt & save your emergency data",go("vault","Vault"))}
+
+window.NVI={A:A,S:S,C:C,CFG:CFG,E:E,T:T};
+/* ---------- wiring ---------- */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-n],[data-go]");if(!b)return;if(b.dataset.go){e.preventDefault();if(window.nvGo)nvGo(b.dataset.go);return}if(A[b.dataset.n])A[b.dataset.n](b)});
+document.addEventListener("change",function(e){var b=e.target.closest("[data-c]");if(b&&C[b.dataset.c])C[b.dataset.c](b)});
+document.addEventListener("keydown",function(e){if(e.key=="Escape")A.sosClose()});
+document.body.appendChild($("sosov"));
+["pb","fb","db","qb"].forEach(function(i){$(i).innerHTML=opts(BG)});$("sb").innerHTML=opts(BG,"Any blood group");
+$("pn").value=S.prof.name;$("pb").value=S.prof.blood;$("pa").value=S.prof.allergies;$("pc").value=S.prof.cond;$("ld").value=today();
+$("sb").addEventListener("change",function(){rBlood(true)});$("sc").addEventListener("input",function(){rBlood(true)});
+rHosp();all();setInterval(dash,4000);
+})();
+</script>
+<script>
+/* Healthcare report (PDF) + Emergency SOS alarm/alert (added) */
+(function(){"use strict";
+var N=window.NVI;if(!N)return;
+var A=N.A,S=N.S,CFG=N.CFG,E=N.E,T=N.T;
+function $(i){return document.getElementById("n_"+i)}
+function lj(u){return new Promise(function(res,rej){var s=document.createElement("script");s.src=u;s.onload=res;s.onerror=function(){rej(new Error("Could not load the PDF library. Check your internet connection and try again."))};document.head.appendChild(s)})}
+
+/* ================= REPORT ================= */
+var JS="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",AT="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",RID=null,NP="Not provided";
+function newId(){RID="NVR-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()}
+function val(i){var e=$(i);return e?e.value.trim():""}
+function t12(s){var m=/^(\d\d):(\d\d)$/.exec(s);if(!m)return s;var h=+m[1];return(h%12||12)+":"+m[2]+" "+(h<12?"AM":"PM")}
+function build(){var p=S.prof,q=val("rq"),ad=val("ra"),tm=val("rt"),fu=val("rf");if(!RID)newId();
+return{id:RID,gen:new Date().toLocaleString("en-IN"),blocks:[
+{t:"kv",title:"Patient information",rows:[["Full name",p.name||NP],["Patient ID","NV-2026-00417"],["Age / Sex","20 years / Male"],["Blood group",p.blood||NP],["Weight","62 kg"],["Known allergies",p.allergies||NP],["Report ID",RID],["Report generated",new Date().toLocaleString("en-IN")]]},
+{t:"kv",title:"Doctor & facility",rows:[["Doctor","Dr. Anugrah Ashish"],["Qualifications",q||NP+" (not in record)"],["Specialization","General Physician"],["OPD room","Room 4"],["Hospital","City General Hospital"],["Medical center","Awais Medical Care"],["Location","Patna, Bihar, India"],["Full address",ad||NP+" (not in record)"]]},
+{t:"kv",title:"Examination",rows:[["Examination date","20 Nov 2026"],["Examination time",tm?t12(tm):NP+" (not in record)"],["Visit type","OPD visit"],["Referred by","Dr. Anugrah Ashish"]]},
+{t:"table",title:"Vital signs",head:["Parameter","Reading"],rows:[["Temperature","100.4 °F"],["Blood pressure","118/76 mmHg"],["Pulse","84 bpm"],["SpO2","98 %"],["Weight","62 kg"]]},
+{t:"list",title:"Complaints & examination details",items:["Fever with headache and body ache for 3 days.","Burning pain in upper abdomen (stomach), worse on empty stomach.","Persistent weakness and tiredness.","Abdominal X-ray (erect view): mild gas distension of the stomach with increased gas shadow in the upper abdomen (epigastric region); no free air, no obstruction. Pain site: upper middle abdomen, just below the ribs.","X-ray impression: features suggestive of Acute Gastritis."]},
+{t:"table",title:"Laboratory test results",head:["Test","Result","Reference range","Status"],st:3,rows:[["Hemoglobin","12.8 g/dL","Not stated in record","Normal"],["WBC count","11,200 /uL","Not stated in record","Slightly high"],["Platelets","2.1 lakh /uL","Not stated in record","Normal"],["Vitamin D (25-OH)","12 ng/mL","30-100 ng/mL","Deficient"],["Urine routine","No sugar, no protein, pus cells 2-3/HPF","Not stated in record","Normal"]]},
+{t:"text",title:"Doctor's diagnosis",text:"Provisional diagnosis: Acute Gastritis with Vitamin D deficiency. Weakness is attributed to low Vitamin D (12 ng/mL), which reduces muscle strength and energy; little sun exposure and a low-dairy diet are common causes."},
+{t:"table",title:"Prescribed medicines",head:["Medicine","Dose","Duration"],rows:[["Paracetamol 500 mg","1 tablet, twice a day after food","3 days"],["Pantoprazole 40 mg","1 tablet, morning before breakfast","7 days"],["Antacid gel","10 ml after meals when pain occurs","5 days"],["Cholecalciferol 60,000 IU","1 sachet with milk, once a week","8 weeks"],["ORS","1 glass, twice a day","3 days"]]},
+{t:"list",title:"Medical recommendations",items:["Eat more: milk, curd, paneer, eggs, mushrooms, fortified cereals, oats, moong dal khichdi.","Vegetables: bottle gourd, pumpkin, spinach, carrot, beetroot, boiled potato.","Fruits: banana, papaya, stewed apple, pomegranate, coconut water.","Avoid for now: spicy food, fried food, pickles, cold drinks, tea or coffee on an empty stomach.","Avoid NSAIDs on an empty stomach.","15-20 minutes of morning sunlight daily; small meals every 3-4 hours; drink plenty of water."]},
+{t:"text",title:"Follow-up instructions",text:fu||"Follow up with Dr. Anugrah Ashish as advised. A follow-up date is not in the record - please confirm with the hospital."},
+{t:"text",title:"Data source & verification",text:"Compiled from NIROVA record NV-2026-00417, which contains prototype sample data. Items marked 'Not provided' are not in the record and have not been verified. This report does not replace a signed prescription or the treating doctor's advice."}]}}
+function stc(s){return/deficient|low/i.test(s)?"low":/high/i.test(s)?"high":/normal/i.test(s)?"ok":""}
+function prev(d){var h='<div class="rp-head"><b>NIROVA</b> &nbsp;Complete Healthcare Report<br><small>Report ID '+E(d.id)+" · "+E(d.gen)+"</small></div>";
+d.blocks.forEach(function(b){h+='<div class="rp-sec"><h3>'+E(b.title)+"</h3>";
+if(b.t=="kv")h+='<div class="rp-kv">'+b.rows.map(function(r){return"<div><small>"+E(r[0])+"</small><b"+(/not provided/i.test(r[1])?' class="dim"':"")+">"+E(r[1])+"</b></div>"}).join("")+"</div>";
+if(b.t=="table")h+='<div class="tbl"><table class="sm"><tr>'+b.head.map(function(x){return"<th>"+E(x)+"</th>"}).join("")+"</tr>"+b.rows.map(function(r){return"<tr>"+r.map(function(c,i){return"<td>"+(i===b.st?'<span class="tag '+stc(c)+'">'+E(c)+"</span>":E(c))+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>";
+if(b.t=="list")h+="<ul>"+b.items.map(function(x){return"<li>"+E(x)+"</li>"}).join("")+"</ul>";
+if(b.t=="text")h+="<p>"+E(b.text)+"</p>";h+="</div>"});
+return h+'<p class="dim">The downloaded PDF uses this same content, adds a header and footer, and numbers every page.</p>'}
+function renderPrev(){var v=$("rpv");if(v)v.innerHTML=prev(build())}
+async function ensure(){if(!(window.jspdf&&window.jspdf.jsPDF))await lj(JS);if(!window.jspdf.jsPDF.API.autoTable)await lj(AT)}
+async function makePdf(d){await ensure();
+var J=window.jspdf.jsPDF,doc=new J({unit:"mm",format:"a4",compress:true}),W=210,M=14,TOP=34,BOT=281,CW=W-2*M,y=TOP;
+doc.setProperties({title:"NIROVA Healthcare Report "+d.id,subject:"Patient healthcare report",author:"NIROVA"});
+function need(h){if(y+h>BOT){doc.addPage();y=TOP}}
+function sec(t){need(26);doc.setFillColor(234,246,244);doc.roundedRect(M,y,CW,8,2,2,"F");doc.setFillColor(8,132,111);doc.roundedRect(M,y,2.2,8,1,1,"F");doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(6,95,80);doc.text(t,M+5,y+5.6);y+=11}
+function unv(h){if(h.section=="body"&&/not provided/i.test(h.cell.text.join(" "))&&h.cell.styles.fontStyle!="bold"){h.cell.styles.textColor=[120,130,135];h.cell.styles.fontStyle="italic"}}
+var base={margin:{top:TOP,bottom:14,left:M,right:M},theme:"grid",styles:{fontSize:9,cellPadding:2.2,lineColor:[210,226,223],lineWidth:.2,textColor:[20,40,50],overflow:"linebreak"}};
+d.blocks.forEach(function(b){sec(b.title);
+if(b.t=="kv"){var rows=[];for(var i=0;i<b.rows.length;i+=2){var a=b.rows[i],c=b.rows[i+1]||["",""];rows.push([a[0],a[1],c[0],c[1]])}
+var lab={fontStyle:"bold",textColor:[72,100,111],fillColor:[240,247,246],cellWidth:30},vl={cellWidth:CW/2-30};
+doc.autoTable(Object.assign({},base,{startY:y,body:rows,columnStyles:{0:lab,1:vl,2:lab,3:vl},didParseCell:unv}));y=doc.lastAutoTable.finalY+6}
+if(b.t=="table"){doc.autoTable(Object.assign({},base,{startY:y,head:[b.head],body:b.rows,headStyles:{fillColor:[8,132,111],textColor:[255,255,255],fontStyle:"bold"},alternateRowStyles:{fillColor:[243,248,247]},
+didParseCell:function(h){if(h.section=="body"&&h.column.index===b.st){var s=stc(h.cell.text.join(" "));h.cell.styles.fontStyle="bold";h.cell.styles.textColor=s=="low"?[192,38,63]:s=="high"?[180,83,9]:[6,95,80]}}}));y=doc.lastAutoTable.finalY+6}
+if(b.t=="list"){doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20,40,50);b.items.forEach(function(x){var ls=doc.splitTextToSize(x,CW-6);need(ls.length*4.8+1.5);doc.setFillColor(8,132,111);doc.circle(M+1.6,y-1,.7,"F");doc.text(ls,M+5,y);y+=ls.length*4.8+1.5});y+=3}
+if(b.t=="text"){doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20,40,50);var ln=doc.splitTextToSize(b.text,CW);ln.forEach(function(l){need(5);doc.text(l,M,y);y+=4.8});y+=4}});
+var n=doc.getNumberOfPages();
+for(var p=1;p<=n;p++){doc.setPage(p);
+doc.setFillColor(8,132,111);doc.rect(0,0,W,26,"F");
+try{var G=doc.GState;doc.setGState(new G({opacity:.3}));doc.setFillColor(99,102,241);doc.circle(168,8,14,"F");doc.setFillColor(236,72,153);doc.circle(197,17,8,"F");doc.setFillColor(94,234,212);doc.circle(34,14,10,"F");doc.setGState(new G({opacity:1}))}catch(e){}
+doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("N I R O V A",M,13);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Complete Healthcare Report",M,19.5);
+doc.setFontSize(8);doc.text("Report ID: "+d.id,W-M,12,{align:"right"});doc.text("Patient: "+(S.prof.name||"")+"  |  NV-2026-00417",W-M,17.5,{align:"right"});
+doc.setDrawColor(190,215,210);doc.setLineWidth(.3);doc.line(M,287,W-M,287);doc.setTextColor(90,110,118);doc.setFontSize(7.5);
+doc.text("NIROVA  |  Confidential patient information  |  Generated "+d.gen,M,291.5);doc.text("Page "+p+" of "+n,W-M,291.5,{align:"right"})}
+doc.save("NIROVA-Report-"+d.id+".pdf")}
+A.rpGen=function(){newId();renderPrev();T("New report ID created")};
+A.rpPdf=async function(){var b=$("rpb"),e=$("rpe");e.textContent="";if(b.disabled)return;b.disabled=true;var o=b.textContent;b.textContent="Generating PDF…";
+try{await makePdf(build());T("PDF created. Check your downloads.")}catch(x){e.textContent="Could not create the PDF: "+(x&&x.message||x)}finally{b.disabled=false;b.textContent=o}};
+["rq","ra","rt","rf"].forEach(function(i){$(i).addEventListener("input",renderPrev)});
+newId();renderPrev();
+
+/* ================= SOS ================= */
+var DEF="EMERGENCY! Please help me. I am in serious trouble and need immediate medical assistance. Please reach my live location as soon as possible. I am experiencing a medical emergency and may be unconscious or unable to communicate. Please arrange immediate medical treatment and contact emergency medical services if necessary.";
+var ov=$("sosov"),em=$("emsg"),X={on:false,msg:DEF,st:{},ctx:null,osc:null,g:null,tick:null,ring:false,watch:null,last:0,t0:0};
+em.value=DEF;em.addEventListener("input",function(){X.msg=em.value});
+function resetMsg(){if(X.on)return;X.msg=DEF;em.value=DEF}
+function contacts(){return S.prof.contacts.filter(function(c){return c.p})}
+function maps(){return"https://www.google.com/maps?q="+S.loc.lat+","+S.loc.lng}
+function fullMsg(){var p=S.prof;return X.msg.trim()+"\n\nPatient: "+p.name+"\nBlood group: "+p.blood+"\nAllergies: "+(p.allergies||"none listed")+"\nConditions: "+(p.cond||"none listed")+"\n"+(S.loc?"My location: "+maps():"Location not available.")}
+var LBL={alarm:"Alarm",net:"Connection",msg:"Message",loc:"Location",svc:"Automatic alert",wa:"WhatsApp / SMS / call"};
+function setSt(k,t,c){X.st[k]=[t,c||""];var b=$("xst");if(!b)return;b.innerHTML=Object.keys(LBL).filter(function(x){return X.st[x]}).map(function(x){return'<div class="sx-r"><span><b>'+LBL[x]+"</b></span><span class=\""+X.st[x][1]+'">'+E(X.st[x][0])+"</span></div>"}).join("")}
+function refresh(){var b=$("xc");if(!b)return;var m=encodeURIComponent(fullMsg()),cs=contacts();
+b.innerHTML=cs.length?cs.map(function(c){var u="https://wa.me/91"+c.p;return'<div class="dc" style="margin:8px 0;padding:10px"><b>'+E(c.r)+" · +91 "+c.p+'</b><div class="btns" style="margin-top:8px"><a class="btn pri mini" data-xs="WhatsApp message ('+E(c.r)+')" target="_blank" rel="noopener noreferrer" href="'+u+"?text="+m+'">WhatsApp message</a><a class="btn mini" data-xs="WhatsApp chat for calling ('+E(c.r)+')" target="_blank" rel="noopener noreferrer" href="'+u+'">WhatsApp call</a><a class="btn mini" data-xs="Phone call ('+E(c.r)+')" href="tel:+91'+c.p+'">Phone call</a><a class="btn mini" data-xs="SMS ('+E(c.r)+')" href="sms:+91'+c.p+"?body="+m+'">SMS</a></div></div>'}).join(""):'<p class="dim">No emergency numbers saved.</p>'}
+function build2(){ov.innerHTML='<div class="glass sxg" role="alertdialog" aria-label="Emergency SOS active"><div class="sx-top"><div class="sx-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="n_xr" cx="60" cy="60" r="52"/></svg><div class="sx-n" id="n_xn">10</div></div><div style="flex:1;min-width:160px"><div class="sx-big"><span class="sx-w">&#9888;</span> SOS</div><p class="dim" id="n_xh" style="margin:8px 0 0">Emergency alarm active</p></div></div>'+
+'<div class="btns"><button class="btn pri" style="background:var(--bad)" data-n="xStop">Stop alarm</button><button class="btn" data-n="xLoc">Retry location</button><button class="btn" data-n="sosClose">Close</button></div>'+
+'<h2 style="margin-top:14px;font-size:15px">Alert status</h2><div id="n_xst"></div>'+
+'<label class="l" for="n_xm" style="margin-top:12px">Emergency message (editable)</label><textarea class="in" id="n_xm" rows="5" maxlength="600"></textarea>'+
+'<h2 style="margin-top:14px;font-size:15px">Contact both emergency numbers</h2><div id="n_xc"></div><div class="btns"><button class="btn" data-n="xBoth">Open both WhatsApp chats</button></div>'+
+'<p class="dim">WhatsApp does not let a web page send messages or place calls by itself: the buttons open WhatsApp with your message ready, then you tap Send (or the phone icon for a WhatsApp call). Phone call and SMS work without internet data.</p></div>';
+$("xm").value=X.msg;$("xm").addEventListener("input",function(){X.msg=$("xm").value;em.value=X.msg;refresh()})}
+/* alarm: 20 beeps x 0.5 s = exactly 10 s */
+function startAlarm(){X.ring=true;X.t0=performance.now();setSt("alarm","Ringing (10 s)","low");
+try{navigator.vibrate&&navigator.vibrate(Array.apply(null,Array(20)).reduce(function(a){return a.concat([300,200])},[]))}catch(e){}
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC){try{var c=X.ctx||(X.ctx=new AC());if(c.resume)c.resume();var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.02;o.type="square";o.frequency.value=2900;g.gain.setValueAtTime(0,t);
+for(var i=0;i<20;i++){g.gain.setValueAtTime(1,t+i*.5);g.gain.setValueAtTime(0,t+i*.5+.3)}
+o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+10);X.osc=o;X.g=g;
+setTimeout(function(){if(X.ring&&c.state!="running")setSt("alarm","Sound blocked or muted by this device. Raise volume / turn off silent mode. Visual alarm and vibration are active.","low")},700)}catch(e){setSt("alarm","Sound could not start. Visual alarm and vibration are active.","low")}}
+else setSt("alarm","This browser has no audio support. Visual alarm and vibration are active.","low");
+X.tick=setInterval(function(){var el=(performance.now()-X.t0)/1000,n=$("xn"),r=$("xr");if(n)n.textContent=Math.max(0,Math.ceil(10-el));if(r)r.style.strokeDashoffset=Math.min(327,327*el/10);if(el>=10)stopAlarm(false)},100)}
+function stopAlarm(manual){if(X.tick){clearInterval(X.tick);X.tick=null}try{X.osc&&X.osc.stop()}catch(e){}try{X.g&&X.g.disconnect()}catch(e){}X.osc=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
+if(X.ring){X.ring=false;setSt("alarm",manual?"Stopped by you":"Finished after 10 seconds",manual?"high":"ok");var n=$("xn"),h=$("xh");if(n)n.textContent="0";if(h)h.textContent=manual?"Alarm stopped. Alert options remain below.":"Alarm finished. Alert options remain below."}}
+function locate(cb){if(!navigator.geolocation){setSt("loc","Not supported on this device - alert has no location","low");cb&&cb();return}
+setSt("loc","Requesting location…","high");var first=true;
+function ok(p){S.loc={lat:p.coords.latitude.toFixed(5),lng:p.coords.longitude.toFixed(5),acc:p.coords.accuracy};setSt("loc","Attached (±"+Math.round(p.coords.accuracy)+" m), refreshing while this screen is open","ok");refresh();if(first){first=false;cb&&cb()}}
+function bad(x){if(first){first=false;setSt("loc",x.code==1?"Permission denied - alert has no location":"Unavailable - alert has no location","low");refresh();cb&&cb()}}
+navigator.geolocation.getCurrentPosition(function(p){ok(p);if(X.watch!=null)navigator.geolocation.clearWatch(X.watch);X.watch=navigator.geolocation.watchPosition(ok,function(){},{enableHighAccuracy:true,maximumAge:5000})},bad,{enableHighAccuracy:true,timeout:15000,maximumAge:10000})}
+async function notify(){if(!CFG.notifyEndpoint){setSt("svc","Not configured - use the WhatsApp / SMS buttons below to send it yourself","high");return}
+if(!navigator.onLine){setSt("svc","Not sent (offline) - use SMS or phone call below","low");return}
+setSt("svc","Sending to notification service…","high");
+try{var c=new AbortController(),tm=setTimeout(function(){c.abort()},10000),r=await fetch(CFG.notifyEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",signal:c.signal,body:JSON.stringify({message:fullMsg(),location:S.loc,contacts:contacts().map(function(x){return{name:x.n,relation:x.r,phone:x.p}})})});clearTimeout(tm);
+if(!r.ok)throw new Error("server returned "+r.status);setSt("svc","Accepted by the service. Delivery to contacts is not confirmed.","ok")}
+catch(e){setSt("svc","NOT sent: "+(e.name=="AbortError"?"timed out":e.message)+". Use the buttons below.","low")}}
+function activate(){if(X.on){T("SOS is already active");return}if(Date.now()-X.last<3000)return;
+X.on=true;S.loc=null;X.st={};build2();ov.classList.add("on");
+startAlarm();
+setSt("net",navigator.onLine?"Online":"Offline - WhatsApp may not work; use SMS or phone call","high");if(!navigator.onLine)X.st.net[1]="low";
+setSt("msg","Emergency message and patient details prepared","ok");
+setSt("wa","Not sent yet - tap a button below. Delivery can't be confirmed by this page.","high");
+refresh();var done=false;function fire(){if(done)return;done=true;notify()}
+locate(fire);setTimeout(fire,6000)}
+A.sosOpen=A.sosYes=activate;
+A.xStop=function(){stopAlarm(true)};
+A.xLoc=function(){locate()};
+A.xBoth=function(){var m=encodeURIComponent(fullMsg()),b=0,cs=contacts();cs.forEach(function(c){var w=window.open("https://wa.me/91"+c.p+"?text="+m,"_blank");if(w){try{w.opener=null}catch(e){}}else b++});
+setSt("wa",b?b+" chat(s) blocked by the browser - tap the buttons individually.":"WhatsApp chats opened. Tap Send in each; delivery is not confirmed by this page.","high")};
+A.sosClose=function(){if(!X.on){ov.classList.remove("on");return}stopAlarm(true);if(X.watch!=null){try{navigator.geolocation.clearWatch(X.watch)}catch(e){}X.watch=null}X.on=false;X.last=Date.now();ov.classList.remove("on")};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-xs]");if(a)setSt("wa","You opened: "+a.dataset.xs+". Delivery can't be confirmed by this page.","high")});
+window.addEventListener("online",function(){if(X.on)setSt("net","Back online","ok")});window.addEventListener("offline",function(){if(X.on)setSt("net","Offline - use SMS or phone call","low")});
+function onPage(p){if(p=="emergency"||p=="sos")resetMsg();if(p=="report"){renderPrev();ensure().catch(function(){})}}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".nav a");if(a)onPage((a.getAttribute("href")||"").replace("#",""))});
+var og=window.nvGo;if(og)window.nvGo=function(p){og(p);onPage(p)};
+function hs(){onPage(location.hash.replace("#",""))}addEventListener("popstate",hs);addEventListener("hashchange",hs);
+})();
+</script>
+</body></html>
